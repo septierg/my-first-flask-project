@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Travel Explorer | Discover 2026</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="/" class="logo">travel<span>explorer.</span></a>
+
+            <nav>
+                <a href="#destinations">Destinations</a>
+                <a href="#about">About</a>
+            </nav>
+
+            <a href="#destinations" class="nav-button">Explore now</a>
+        </div>
+    </header>
+
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE {% if person %} {{ first_letter_name(person) }} {% endif %}
+            </span>
+
+            <h1>{% if person %} {{ first_letter_name(person) }} {% endif %} Discover the world.<br>
+                <span>One destination at a time.</span>
+            </h1>
+
+            <p>
+                Explore inspiring destinations and plan your next
+                unforgettable vacation in 2026.
+            </p>
+
+            <a href="#destinations" class="primary-button">
+                Explore destinations →
+            </a>
+        </div>
+    </section>
+
+
+    <main class="container" id="destinations">
+
+        <section class="section-heading">
+            <div>
+                <span class="eyebrow">{% if person %} {{ person.upper() }} {% endif %}EXPLORE THE WORLD</span>
+                <h2>Popular destinations</h2>
+                <p>Find inspiration for your next journey.</p>
+            </div>
+
+            <span class="destination-count">
+                {{ destinations|length }} destinations
+            </span>
+        </section>
+
+
+        <div class="destination-grid">
+
+            {% for destination in destinations %}
+
+                <article class="destination-card">
+
+                    <div class="card-image">
+                        <img src="{{ destination.image }}"
+                             alt="{{ destination.city }}">
+
+                        <span class="category">
+                            {{ destination.category }}
+                        </span>
+                    </div>
+
+                    <div class="card-content">
+
+                        <div class="card-location">
+                            <span>📍 {{ destination.country }}</span>
+                            <span class="rating">
+                                ★ {{ destination.rating }}
+                            </span>
+                        </div>
+
+                        <h3>{{ destination.city }}</h3>
+
+                        <p class="description">
+                            {{ destination.description }}
+                        </p>
+
+                        <div class="card-footer">
+
+                            <div>
+                                <span class="price-label">
+                                    Average daily budget
+                                </span>
+
+                                <strong>
+                                    ${{ destination.price }}
+                                    <small>/ day</small>
+                                </strong>
+                            </div>
+
+                            <span class="popularity">
+                                {{ destination.popularity }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+
+    <footer id="about">
+        <div class="container">
+            <p>Travel Explorer © 2026 — Built with Python & Flask</p>
+        </div>
+    </footer>
+
+</body>
+</html>
