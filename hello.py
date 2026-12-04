@@ -1,7 +1,7 @@
 from flask import Flask
-from flask import request
 from markupsafe import escape
 from flask import render_template
+from flask import request, jsonify
 
 
 from flask import Flask, render_template
@@ -81,14 +81,9 @@ destinations = [
 @app.route('/')
 @app.route('/<name>')
 def hello(name=None):
-    return render_template('hello.html', person=name, destinations=destinations)
-
-
-#basic route test
-@app.route("/")
-def home():
     return render_template(
-        'hello.html',
+        'hello.html', 
+        person=name, 
         destinations=destinations
     )
 
@@ -97,6 +92,39 @@ def first_letter_name(name):
     return name.capitalize()
 app.jinja_env.globals['first_letter_name'] = first_letter_name
 
+
+#destination route
+@app.route('/destinations/items')
+def get_destinations():
+    category = request.args.get('category')
+
+    #C'est une list comprehension Python.
+    #Parcourt chaque destination destination['category'], Récupère sa catégorie .lower(), Convertit en minuscules category.lower() in ET Vérifie si la catégorie recherchée est contenue dans celle de la destination
+    filtered_destinations = [
+        destination
+        for destination in destinations
+        if category.lower() in destination['category'].lower()
+    ]
+    return jsonify(filtered_destinations)
+
+
+@app.route('/destinations/<int:destination_id>')
+def show_destination(destination_id):
+
+    #next() récupère le premier résultat trouvé. Si aucun résultat n'existe, il retourne None.
+    destination = next(
+        (destination for destination in destinations
+         if destination['id'] == destination_id),
+        None
+    )
+
+    if destination is None:
+        return "Destination not found", 404
+
+    return render_template(
+        'destination.html',
+        destination=destination
+    )
 
 
 

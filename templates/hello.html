@@ -58,13 +58,24 @@
                 <p>Find inspiration for your next journey.</p>
             </div>
 
-            <span class="destination-count">
+            <div class="filter-container">
+                <label for="category-select">Explore by category</label>
+
+                <select id="category-select">
+                    <option value="">All destinations</option>
+                    <option value="beach">Beach</option>
+                    <option value="culture">Culture</option>
+                    <option value="adventure">Adventure</option>
+                </select>
+            </div>
+
+            <span class="destination-count" id="destination-count">
                 {{ destinations|length }} destinations
             </span>
         </section>
 
 
-        <div class="destination-grid">
+        <div class="destination-grid" id="results">
 
             {% for destination in destinations %}
 
@@ -105,7 +116,12 @@
                                     ${{ destination.price }}
                                     <small>/ day</small>
                                 </strong>
-                            </div>
+                            </div>        
+
+                            <a href="{{ url_for('show_destination', destination_id=destination.id) }}"
+                                class="details-button">
+                                    View destination
+                            </a>
 
                             <span class="popularity">
                                 {{ destination.popularity }}
@@ -131,4 +147,134 @@
     </footer>
 
 </body>
+
+
+<script>
+    
+const selectElement = document.getElementById('category-select');
+const resultsDiv = document.getElementById('results');
+
+selectElement.addEventListener('change', async (event) => {
+
+    const selectedValue = event.target.value;
+
+    // If no category is selected, reload all destinations
+    if (!selectedValue) {
+        window.location.reload();
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/destinations/items?category=${encodeURIComponent(selectedValue)}`
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // Display destination cards
+        displayDestinations(data);
+
+    } catch (error) {
+
+        console.error('AJAX request failed:', error);
+
+        resultsDiv.innerHTML = '<p>Error loading destinations.</p>';
+
+    }
+
+});
+
+
+// Function to display destination cards
+function displayDestinations(destinations) {
+
+    resultsDiv.innerHTML = '';
+
+    const countElement = document.getElementById('destination-count');
+
+    countElement.textContent = `${destinations.length} destinations`;
+
+    if (destinations.length === 0) {
+        resultsDiv.innerHTML = '<p>No destinations found.</p>';
+        return;
+    }
+
+    destinations.forEach(destination => {
+
+        const card = document.createElement('article');
+
+        card.classList.add('destination-card');
+
+        card.innerHTML = `
+            <div class="card-image">
+
+                <img src="${destination.image}"
+                     alt="${destination.city}">
+
+                <span class="category">
+                    ${destination.category}
+                </span>
+
+            </div>
+
+            <div class="card-content">
+
+                <div class="card-location">
+
+                    <span>📍 ${destination.country}</span>
+
+                    <span class="rating">
+                        ★ ${destination.rating}
+                    </span>
+
+                </div>
+
+                <h3>${destination.city}</h3>
+
+                <p class="description">
+                    ${destination.description}
+                </p>
+
+                <div class="card-footer">
+
+                    <div>
+
+                        <span class="price-label">
+                            Average daily budget
+                        </span>
+
+                        <strong>
+                            $${destination.price}
+                            <small>/ day</small>
+                        </strong>
+
+                    </div>
+
+                    <a href="/destinations/${destination.id}" class="details-button">
+                        View destination →
+                    </a>
+
+                    <span class="popularity">
+                        ${destination.popularity}
+                    </span>
+
+                </div>
+
+
+            </div>
+        `;
+
+        resultsDiv.appendChild(card);
+
+    });
+
+}
+
+
+</script>
 </html>

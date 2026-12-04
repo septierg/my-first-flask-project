@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ destination.city }} | Travel Explorer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <a href="/" class="back-button">
+            ← Back to destinations
+        </a>
+
+        <div class="destination-details">
+
+            <img src="{{ destination.image }}"
+                 alt="{{ destination.city }}">
+
+            <span>{{ destination.category }}</span>
+
+            <h1>{{ destination.city }}</h1>
+
+            <h2>{{ destination.country }}</h2>
+
+            <p>{{ destination.description }}</p>
+
+            <p>
+                Rating: ★ {{ destination.rating }}
+            </p>
+
+            <p>
+                Average daily budget:
+                <strong>${{ destination.price }} / day</strong>
+            </p>
+
+            <p>
+                Popularity: {{ destination.popularity }}
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
