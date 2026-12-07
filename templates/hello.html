@@ -131,6 +131,25 @@
 
                     </div>
 
+                    <div class="weather-info">
+
+                        {% if destination.weather %}
+                            <span class="weather-temperature">
+                                {{ destination.weather.temperature }}°C
+                            </span>
+
+                            <span class="weather-description">
+                                {{ destination.weather.description }}
+                            </span>
+
+                        {% else %}
+                            <span class="weather-unavailable">
+                                Weather information currently unavailable
+                            </span>
+                        {% endif %}
+
+                    </div>
+
                 </article>
 
             {% endfor %}
@@ -256,7 +275,7 @@ function displayDestinations(destinations) {
                     </div>
 
                     <a href="/destinations/${destination.id}" class="details-button">
-                        View destination →
+                        View destination
                     </a>
 
                     <span class="popularity">

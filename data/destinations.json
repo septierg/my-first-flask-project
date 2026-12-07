@@ -1,0 +1,80 @@
+[
+    {
+        "id": 1,
+        "city": "Bali",
+        "country": "Indonesia",
+        "description": "Discover tropical beaches, beautiful rice terraces and a unique cultural experience.",
+        "category": "Beach & Nature",
+        "price": 85,
+        "rating": 4.9,
+        "popularity": "Very popular",
+        "latitude": -8.65,
+        "longitude": 115.2167,
+        "image": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800"
+    },
+    {
+        "id": 2,
+        "city": "Kyoto",
+        "country": "Japan",
+        "description": "Explore traditional temples, Japanese gardens and authentic local cuisine.",
+        "category": "Culture",
+        "price": 110,
+        "rating": 4.8,
+        "popularity": "Trending",
+        "latitude" :35.0116,	
+        "longitude":135.7681,
+        "image": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800"
+    },
+    {
+        "id": 3,
+        "city": "Santorini",
+        "country": "Greece",
+        "description": "Enjoy spectacular sunsets, white architecture and beautiful Mediterranean views.",
+        "category": "Beach & Relax",
+        "price": 150,
+        "rating": 4.9,
+        "popularity": "Very popular",
+        "latitude":36.3932,
+        "longitude":25.4615,
+        "image": "https://images.unsplash.com/photo-1533105079780-92b9be482077?w=800"
+    },
+    {
+        "id": 4,
+        "city": "Swiss Alps",
+        "country": "Switzerland",
+        "description": "Experience breathtaking mountain landscapes, hiking trails and alpine villages.",
+        "category": "Adventure",
+        "price": 180,
+        "rating": 4.7,
+        "popularity": "Popular",
+        "latitude":46.0207,
+        "longitude":7.7491,
+        "image": "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=800"
+    },
+    {
+        "id": 5,
+        "city": "Marrakech",
+        "country": "Morocco",
+        "description": "Discover colorful souks, traditional riads and unforgettable Moroccan food.",
+        "category": "Culture",
+        "price": 65,
+        "rating": 4.8,
+        "popularity": "Trending",
+        "latitude":31.6295,
+        "longitude":-7.9811,
+        "image": "https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=800"
+    },
+    {
+        "id": 6,
+        "city": "New York",
+        "country": "United States",
+        "description": "Explore iconic landmarks, museums, restaurants and the energy of the city.",
+        "category": "City Break",
+        "price": 220,
+        "rating": 4.6,
+        "popularity": "Popular",
+        "latitude":40.7128,
+        "longitude":-74.006,
+        "image": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800"
+    }
+]

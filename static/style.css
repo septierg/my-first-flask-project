@@ -320,6 +320,33 @@ nav a:hover {
     font-size: 11px;
 }
 
+.weather-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px;
+    background: #f3f7fa;
+    border-radius: 8px;
+}
+
+.weather-temperature {
+    font-size: 18px;
+    font-weight: 700;
+    color: #263746;
+}
+
+.weather-description {
+    font-size: 13px;
+    color: #526575;
+}
+
+.weather-unavailable {
+    font-size: 12px;
+    color: #777;
+    font-style: italic;
+}
+
 /* =========================
    FOOTER
 ========================= */
