@@ -105,6 +105,25 @@
                             {{ destination.description }}
                         </p>
 
+                        <div class="weather-info">
+
+                        {% if destination.weather %}
+                            <span class="weather-temperature">
+                                {{ destination.weather.temperature }}°C
+                            </span>
+
+                            <span class="weather-description">
+                                {{ destination.weather.description }}
+                            </span>
+
+                        {% else %}
+                            <span class="weather-unavailable">
+                                Weather information currently unavailable
+                            </span>
+                        {% endif %}
+
+                        </div>
+
                         <div class="card-footer">
 
                             <div>
@@ -128,25 +147,6 @@
                             </span>
 
                         </div>
-
-                    </div>
-
-                    <div class="weather-info">
-
-                        {% if destination.weather %}
-                            <span class="weather-temperature">
-                                {{ destination.weather.temperature }}°C
-                            </span>
-
-                            <span class="weather-description">
-                                {{ destination.weather.description }}
-                            </span>
-
-                        {% else %}
-                            <span class="weather-unavailable">
-                                Weather information currently unavailable
-                            </span>
-                        {% endif %}
 
                     </div>
 
@@ -258,6 +258,27 @@ function displayDestinations(destinations) {
                 <p class="description">
                     ${destination.description}
                 </p>
+
+                ${destination.weather
+                    ? `
+                        <div class="weather-info">
+                            <span class="weather-temperature">
+                                ${destination.weather.temperature}°C
+                            </span>
+
+                            <span class="weather-description">
+                                ${destination.weather.description}
+                            </span>
+                        </div>
+                    `
+                    : `
+                        <div class="weather-info">
+                            <span class="weather-unavailable">
+                                Weather information currently unavailable
+                            </span>
+                        </div>
+                    `
+                }
 
                 <div class="card-footer">
 

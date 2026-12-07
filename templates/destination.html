@@ -33,6 +33,28 @@
 
             <p>{{ destination.description }}</p>
 
+            <div class="weather-info">
+
+                {% if destination.weather %}
+
+                    <span class="weather-temperature">
+                        {{ destination.weather.temperature }}°C
+                    </span>
+
+                    <span class="weather-description">
+                        {{ destination.weather.description }}
+                    </span>
+
+                {% else %}
+
+                    <span class="weather-unavailable">
+                        Weather information currently unavailable
+                    </span>
+
+                {% endif %}
+
+            </div>
+
             <p>
                 Rating: ★ {{ destination.rating }}
             </p>
