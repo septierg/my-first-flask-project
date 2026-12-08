@@ -1,8 +1,20 @@
+from models.destination import Destination
 from flask import Flask, render_template, request, jsonify
 from markupsafe import escape
+from extensions import db, migrate
+
 from services.destination_service import get_destinations_with_weather
 
 app = Flask(__name__)
+
+# Charger la configuration
+app.config.from_object('config.Config')
+
+# Connecter SQLAlchemy à Flask
+db.init_app(app)
+
+# Connecter Flask-Migrate à Flask
+migrate.init_app(app, db)
 
 #import service that load destinations
 destinations = get_destinations_with_weather()
