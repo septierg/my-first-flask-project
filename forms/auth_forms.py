@@ -1,0 +1,71 @@
+
+from flask_wtf import FlaskForm
+from wtforms import StringField, PasswordField, SubmitField, FileField
+from wtforms.validators import (
+    DataRequired,
+    Length,
+    Email,
+    EqualTo,
+    ValidationError
+)
+from flask_wtf.file import FileAllowed
+
+from models.user import User
+
+
+class RegistrationForm(FlaskForm):
+
+    username = StringField(
+        "Nom d'utilisateur",
+        validators=[
+            DataRequired(message="Le pseudo est obligatoire."),
+            Length(min=3, max=80)
+        ]
+    )
+
+    email = StringField(
+        "Adresse courriel",
+        validators=[
+            DataRequired(message="Le courriel est obligatoire."),
+            Email(message="Veuillez entrer une adresse courriel valide."),
+            Length(max=120)
+        ]
+    )
+
+    password = PasswordField(
+        "Mot de passe",
+        validators=[
+            DataRequired(message="Le mot de passe est obligatoire."),
+            Length(min=8, max=128)
+        ]
+    )
+
+    confirm_password = PasswordField(
+        "Confirmer le mot de passe",
+        validators=[
+            DataRequired(message="Veuillez confirmer votre mot de passe."),
+            EqualTo("password", message="Les mots de passe ne correspondent pas.")
+        ]
+    )
+
+    profile_image = FileField(
+        "Photo de profil (facultative)",
+        validators=[
+            FileAllowed(
+                ["jpg", "jpeg", "png", "webp"],
+                "Formats autorisés : JPG, JPEG, PNG et WEBP."
+            )
+        ]
+    )
+
+    submit = SubmitField("Créer mon compte")
+
+    def validate_username(self, field):
+        if User.query.filter_by(username=field.data).first():
+            raise ValidationError("Ce pseudo est déjà utilisé.")
+
+    def validate_email(self, field):
+        email = field.data.strip().lower()
+
+        if User.query.filter_by(email=email).first():
+            raise ValidationError("Cette adresse courriel est déjà utilisée.")

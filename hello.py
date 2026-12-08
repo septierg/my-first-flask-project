@@ -2,6 +2,8 @@ from models.destination import Destination
 from flask import Flask, render_template, request, jsonify
 from markupsafe import escape
 from extensions import db, migrate
+from models.user import User
+from routes.auth_routes import auth as auth_blueprint
 
 from services.destination_service import get_destinations_with_weather
 
@@ -15,6 +17,9 @@ db.init_app(app)
 
 # Connecter Flask-Migrate à Flask
 migrate.init_app(app, db)
+
+# Register
+app.register_blueprint(auth_blueprint)
 
 #import service that load destinations
 destinations = get_destinations_with_weather()
