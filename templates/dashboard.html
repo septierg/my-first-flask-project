@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Dashboard | Travel Explorer{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='auth.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<main class="dashboard-container">
+
+    <section class="dashboard-card">
+
+        <span class="eyebrow">PERSONAL SPACE</span>
+
+        <h1>Welcome back, {{ current_user.username }}!</h1>
+
+        <p>
+            Your personal travel space is ready.
+            Start discovering your next destination.
+        </p>
+
+        <div class="dashboard-profile">
+
+            {% if current_user.profile_image %}
+
+                <img
+                    src="{{ url_for(
+                        'auth.profile_image',
+                        user_id=current_user.id
+                    ) }}"
+                    alt="Profile photo"
+                    class="dashboard-avatar dashboard-photo"
+                >
+
+            {% else %}
+
+                <div class="dashboard-avatar">
+                    {{ current_user.username[0]|upper }}
+                </div>
+
+            {% endif %}
+
+            <div>
+                <h2>{{ current_user.username }}</h2>
+                <p>{{ current_user.email }}</p>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('hello') }}#destinations"
+           class="dashboard-action">
+            Explore destinations
+        </a>
+
+    </section>
+
+</main>
+
+{% endblock %}

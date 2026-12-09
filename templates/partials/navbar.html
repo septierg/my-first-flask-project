@@ -1,0 +1,60 @@
+
+<header class="navbar auth-navbar">
+
+    <div class="container nav-content auth-navbar-content">
+
+        <a href="{{ url_for('hello') }}"
+           class="logo auth-logo">
+            travel<span>explorer.</span>
+        </a>
+
+        <nav>
+
+            <a href="{{ url_for('hello') }}#destinations">
+                Destinations
+            </a>
+
+            <a href="{{ url_for('hello') }}#about">
+                About
+            </a>
+
+            {% if current_user.is_authenticated %}
+
+                <a href="{{ url_for('auth.dashboard') }}">
+                    Dashboard
+                </a>
+
+                <form action="{{ url_for('auth.logout') }}"
+                      method="POST"
+                      class="navbar-logout-form">
+
+                    {{ logout_form.hidden_tag() }}
+
+                    <button type="submit" class="navbar-logout-button">
+                        Logout
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.login') }}">
+                    Login
+                </a>
+
+                <a href="{{ url_for('auth.register') }}">
+                    Register
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+        <a href="{{ url_for('hello') }}#destinations"
+           class="nav-button">
+            Explore now
+        </a>
+
+    </div>
+
+</header>

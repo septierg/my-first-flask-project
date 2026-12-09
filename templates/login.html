@@ -1,0 +1,100 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | Travel Explorer{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='auth.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<main class="auth-main">
+
+    <div class="auth-layout">
+
+        <section class="auth-visual">
+            <span class="eyebrow">WELCOME BACK</span>
+
+            <h1>Your next adventure starts here.</h1>
+
+            <p>
+                Sign in to explore destinations, discover new places
+                and keep your travel experience organized.
+            </p>
+        </section>
+
+        <section class="auth-form-panel">
+
+            <div class="auth-heading">
+                <span class="eyebrow">YOUR ACCOUNT</span>
+                <h2>Welcome back</h2>
+                <p>Enter your credentials to access your account.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="auth-flashes">
+                        {% for category, message in messages %}
+                            <div class="auth-alert {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('auth.login') }}"
+                  method="POST"
+                  class="auth-form">
+
+                {{ form.hidden_tag() }}
+
+                <div class="auth-field">
+                    {{ form.identity.label }}
+
+                    {{ form.identity(
+                        placeholder="you@example.com",
+                        autocomplete="username"
+                    ) }}
+
+                    {% for error in form.identity.errors %}
+                        <span class="auth-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="auth-field">
+                    {{ form.password.label }}
+
+                    {{ form.password(
+                        placeholder="Enter your password",
+                        autocomplete="current-password"
+                    ) }}
+
+                    {% for error in form.password.errors %}
+                        <span class="auth-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                {{ form.submit(
+                    class="auth-submit",
+                    value="Sign In"
+                ) }}
+
+            </form>
+
+            <div class="auth-switch">
+                Don't have an account?
+                <a href="{{ url_for('auth.register') }}">Create one</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+{% endblock %}

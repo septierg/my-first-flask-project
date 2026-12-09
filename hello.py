@@ -1,9 +1,10 @@
 from models.destination import Destination
 from flask import Flask, render_template, request, jsonify
 from markupsafe import escape
-from extensions import db, migrate
+from extensions import db, migrate, login_manager
 from models.user import User
 from routes.auth_routes import auth as auth_blueprint
+from forms.auth_forms import LogoutForm
 
 from services.destination_service import get_destinations_with_weather
 
@@ -18,11 +19,18 @@ db.init_app(app)
 # Connecter Flask-Migrate à Flask
 migrate.init_app(app, db)
 
+# Login Manager
+login_manager.init_app(app)
+
 # Register
 app.register_blueprint(auth_blueprint)
 
-#import service that load destinations
-destinations = get_destinations_with_weather()
+# Logout
+@app.context_processor
+def inject_logout_form():
+    return {
+        "logout_form": LogoutForm()
+    }
 
 
 #basic route that call a function that load a json file of data
@@ -46,23 +54,33 @@ app.jinja_env.globals['first_letter_name'] = first_letter_name
 def get_destinations():
     category = request.args.get('category')
 
-    #C'est une list comprehension Python.
-    #Parcourt chaque destination destination['category'], Récupère sa catégorie .lower(), Convertit en minuscules category.lower() in ET Vérifie si la catégorie recherchée est contenue dans celle de la destination
-    filtered_destinations = [
-        destination
-        for destination in destinations
-        if category.lower() in destination['category'].lower()
-    ]
+    destinations = get_destinations_with_weather()
+
+    if category:
+        filtered_destinations = [
+            destination
+            for destination in destinations
+            if category.lower() in destination['category'].lower()
+        ]
+    else:
+        filtered_destinations = destinations
+
     return jsonify(filtered_destinations)
+
+
 
 
 @app.route('/destinations/<int:destination_id>')
 def show_destination(destination_id):
 
-    #next() récupère le premier résultat trouvé. Si aucun résultat n'existe, il retourne None.
+    destinations = get_destinations_with_weather()
+
     destination = next(
-        (destination for destination in destinations
-         if destination['id'] == destination_id),
+        (
+            destination
+            for destination in destinations
+            if destination['id'] == destination_id
+        ),
         None
     )
 
@@ -75,6 +93,13 @@ def show_destination(destination_id):
     )
 
 
+
+@login_manager.user_loader
+def load_user(user_id):
+    try:
+        return db.session.get(User, int(user_id))
+    except (ValueError, TypeError):
+        return None
 
 
 @app.route("/bboy")

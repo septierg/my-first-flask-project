@@ -1,21 +1,82 @@
 
 from pathlib import Path
 from uuid import uuid4
-
-from flask import Blueprint, render_template, redirect, url_for, flash, current_app
-
-from werkzeug.security import generate_password_hash
-
-from PIL import Image, UnidentifiedImageError
-
 from extensions import db
 from models.user import User
-from forms.auth_forms import RegistrationForm
+
+from flask import Blueprint, render_template, redirect, url_for, flash, current_app,  abort, send_from_directory
+from flask_login import login_user, logout_user, current_user, login_required
+
+from werkzeug.security import generate_password_hash, check_password_hash
+from PIL import Image, UnidentifiedImageError
+
+from forms.auth_forms import RegistrationForm, LoginForm, LogoutForm
 
 
 auth = Blueprint("auth", __name__)
 
+#dashboard
+@auth.route("/dashboard")
+@login_required
+def dashboard():
 
+    logout_form = LogoutForm()
+
+    return render_template(
+        "dashboard.html",
+        logout_form=logout_form
+    )
+
+
+#logout
+@auth.route("/logout", methods=["POST"])
+@login_required
+def logout():
+
+    form = LogoutForm()
+
+    if form.validate_on_submit():
+
+        logout_user()
+
+        flash(
+            "You have been successfully logged out.",
+            "success"
+        )
+
+        return redirect(url_for("auth.login"))
+
+    flash(
+        "Unable to log out. Please try again.",
+        "danger"
+    )
+
+    return redirect(url_for("auth.dashboard"))
+
+
+#profile-image
+@auth.route("/profile-image/<int:user_id>")
+@login_required
+def profile_image(user_id):
+
+    user = db.session.get(User, user_id)
+
+    if not user or not user.profile_image:
+        abort(404)
+
+    upload_folder = (
+        Path(current_app.instance_path)
+        / "uploads"
+        / "profile_photos"
+    )
+
+    return send_from_directory(
+        upload_folder,
+        user.profile_image
+    )
+
+
+#save_profile_image
 def save_profile_image(file):
     """Vérifie et sauvegarde une photo de profil."""
 
@@ -84,6 +145,7 @@ def save_profile_image(file):
 
 
 
+#register
 @auth.route("/register", methods=["GET", "POST"])
 def register():
 
@@ -156,4 +218,50 @@ def register():
                 "danger"
             )
 
-    return render_template("register.html", form=form)  
+    return render_template("register.html", form=form)
+
+
+#login
+@auth.route("/login", methods=["GET", "POST"])
+def login():
+
+    # Si l'utilisateur est déjà connecté,
+    # on l'envoie directement vers son dashboard.
+    if current_user.is_authenticated:
+        return redirect(url_for("auth.dashboard"))
+
+    form = LoginForm()
+
+    if form.validate_on_submit():
+
+        identity = form.identity.data.strip()
+
+        # Recherche par courriel ou nom d'utilisateur
+        user = User.query.filter(
+            (User.email == identity.lower()) |
+            (User.username == identity)
+        ).first()
+
+        # Vérification du mot de passe
+        if user and check_password_hash(
+            user.password_hash,
+            form.password.data
+        ):
+
+            # Ouverture de la session utilisateur
+            login_user(user)
+
+            flash(
+                f"Bienvenue {user.username} !",
+                "success"
+            )
+
+            return redirect(url_for("auth.dashboard"))
+
+        flash(
+            "Courriel/pseudo ou mot de passe incorrect.",
+            "danger"
+        )
+
+    return render_template("login.html", form=form)  
+    

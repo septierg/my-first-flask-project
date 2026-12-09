@@ -9,7 +9,6 @@ from wtforms.validators import (
     ValidationError
 )
 from flask_wtf.file import FileAllowed
-
 from models.user import User
 
 
@@ -69,3 +68,26 @@ class RegistrationForm(FlaskForm):
 
         if User.query.filter_by(email=email).first():
             raise ValidationError("Cette adresse courriel est déjà utilisée.")
+
+
+class LoginForm(FlaskForm):
+
+    identity = StringField(
+        "Courriel ou nom d'utilisateur",
+        validators=[
+            DataRequired(message="Veuillez entrer votre courriel ou pseudo."),
+            Length(max=120)
+        ]
+    )
+
+    password = PasswordField(
+        "Mot de passe",
+        validators=[
+            DataRequired(message="Veuillez entrer votre mot de passe.")
+        ]
+    )
+
+    submit = SubmitField("Se connecter")
+
+class LogoutForm(FlaskForm):
+    submit = SubmitField("Log out")

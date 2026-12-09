@@ -1,32 +1,8 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
+{% block title %}Travel Explorer | Discover 2026{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Travel Explorer | Discover 2026</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-</head>
-
-<body>
-
-    <header class="navbar">
-        <div class="container nav-content">
-            <a href="/" class="logo">travel<span>explorer.</span></a>
-
-            <nav>
-                <a href="#destinations">Destinations</a>
-                <a href="#about">About</a>
-            </nav>
-
-            <a href="#destinations" class="nav-button">Explore now</a>
-        </div>
-    </header>
-
+{% block content %}
 
     <section class="hero">
         <div class="hero-content">
@@ -47,7 +23,7 @@
             </a>
         </div>
     </section>
-
+    
 
     <main class="container" id="destinations">
 
@@ -165,7 +141,7 @@
         </div>
     </footer>
 
-</body>
+{% endblock %}
 
 
 <script>

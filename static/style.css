@@ -347,6 +347,28 @@ nav a:hover {
     font-style: italic;
 }
 
+/* Navbar logout */
+
+.navbar-logout-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.navbar-logout-button {
+    border: none;
+    background: none;
+    color: #555;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.navbar-logout-button:hover {
+    color: #5c9b78;
+}
+
+
+
 /* =========================
    FOOTER
 ========================= */
