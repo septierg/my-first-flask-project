@@ -4,13 +4,28 @@ from uuid import uuid4
 from extensions import db
 from models.user import User
 
-from flask import Blueprint, render_template, redirect, url_for, flash, current_app,  abort, send_from_directory
+from flask import (
+    Blueprint,
+    render_template,
+    redirect,
+    url_for,
+    flash,
+    current_app,
+    abort,
+    send_from_directory,
+    request
+)
 from flask_login import login_user, logout_user, current_user, login_required
 
 from werkzeug.security import generate_password_hash, check_password_hash
 from PIL import Image, UnidentifiedImageError
 
-from forms.auth_forms import RegistrationForm, LoginForm, LogoutForm
+from forms.auth_forms import (
+    RegistrationForm,
+    LoginForm,
+    LogoutForm,
+    EditProfileForm
+)
 
 
 auth = Blueprint("auth", __name__)
@@ -25,6 +40,110 @@ def dashboard():
     return render_template(
         "dashboard.html",
         logout_form=logout_form
+    )
+
+
+
+#edit profile
+#edit_profile
+@auth.route("/profile/edit", methods=["GET", "POST"])
+@login_required
+def edit_profile():
+
+    form = EditProfileForm()
+
+    # Préremplir les champs lors du premier affichage.
+    if request.method == "GET":
+        form.username.data = current_user.username
+        form.email.data = current_user.email
+
+    if form.validate_on_submit():
+
+        old_image = current_user.profile_image
+        new_image = None
+
+        try:
+            # Enregistrer la nouvelle photo si elle existe.
+            if form.profile_image.data:
+                new_image = save_profile_image(
+                    form.profile_image.data
+                )
+
+            # Mettre à jour les informations de l'utilisateur.
+            current_user.username = form.username.data.strip()
+            current_user.email = form.email.data.strip().lower()
+
+            # Remplacer la référence de la photo uniquement
+            # si une nouvelle photo a été fournie.
+            if new_image:
+                current_user.profile_image = new_image
+
+            # Enregistrer les modifications dans PostgreSQL.
+            db.session.commit()
+
+            # Supprimer l'ancienne photo après le commit.
+            if new_image and old_image:
+                old_image_path = (
+                    Path(current_app.instance_path)
+                    / "uploads"
+                    / "profile_photos"
+                    / old_image
+                )
+
+                try:
+                    old_image_path.unlink(missing_ok=True)
+                except OSError:
+                    current_app.logger.exception(
+                        "Impossible de supprimer l'ancienne photo."
+                    )
+
+            flash(
+                "Votre profil a été mis à jour avec succès !",
+                "success"
+            )
+
+            return redirect(url_for("auth.dashboard"))
+
+        except ValueError as error:
+            db.session.rollback()
+
+            # Supprimer la nouvelle photo si la mise à jour échoue.
+            if new_image:
+                new_image_path = (
+                    Path(current_app.instance_path)
+                    / "uploads"
+                    / "profile_photos"
+                    / new_image
+                )
+                new_image_path.unlink(missing_ok=True)
+
+            flash(str(error), "danger")
+
+        except Exception:
+            db.session.rollback()
+
+            # Nettoyer la nouvelle photo en cas d'erreur.
+            if new_image:
+                new_image_path = (
+                    Path(current_app.instance_path)
+                    / "uploads"
+                    / "profile_photos"
+                    / new_image
+                )
+                new_image_path.unlink(missing_ok=True)
+
+            current_app.logger.exception(
+                "Erreur lors de la modification du profil."
+            )
+
+            flash(
+                "Une erreur est survenue. Veuillez réessayer.",
+                "danger"
+            )
+
+    return render_template(
+        "edit_profile.html",
+        form=form
     )
 
 

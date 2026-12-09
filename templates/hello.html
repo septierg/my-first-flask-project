@@ -143,10 +143,11 @@
 
 {% endblock %}
 
+{% block scripts %}
 
 <script>
-    
-const selectElement = document.getElementById('category-select');
+
+    const selectElement = document.getElementById('category-select');
 const resultsDiv = document.getElementById('results');
 
 selectElement.addEventListener('change', async (event) => {
@@ -291,6 +292,8 @@ function displayDestinations(destinations) {
 
 }
 
-
 </script>
+
+{% endblock %}
+
 </html>

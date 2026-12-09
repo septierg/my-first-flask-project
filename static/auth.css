@@ -360,6 +360,7 @@
     color: white;
 }
 
+
 /* =========================
    SHARED NAVIGATION
 ========================= */
@@ -410,6 +411,38 @@
     color: #5c9b78;
 }
 
+
+/* Edit profile page */
+
+.profile-image-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.profile-image-section label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #444;
+}
+
+.profile-image-section .dashboard-avatar {
+    width: 90px;
+    height: 90px;
+}
+
+.profile-image-section .dashboard-photo {
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.auth-help {
+    font-size: 12px;
+    color: #888;
+    line-height: 1.5;
+}
 
 
 

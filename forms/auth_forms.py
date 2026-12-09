@@ -9,6 +9,7 @@ from wtforms.validators import (
     ValidationError
 )
 from flask_wtf.file import FileAllowed
+from flask_login import current_user
 from models.user import User
 
 
@@ -91,3 +92,60 @@ class LoginForm(FlaskForm):
 
 class LogoutForm(FlaskForm):
     submit = SubmitField("Log out")
+
+class EditProfileForm(FlaskForm):
+
+    username = StringField(
+        "Nom d'utilisateur",
+        validators=[
+            DataRequired(message="Le pseudo est obligatoire."),
+            Length(min=3, max=80)
+        ]
+    )
+
+    email = StringField(
+        "Adresse courriel",
+        validators=[
+            DataRequired(message="Le courriel est obligatoire."),
+            Email(message="Veuillez entrer une adresse courriel valide."),
+            Length(max=120)
+        ]
+    )
+
+    profile_image = FileField(
+        "Nouvelle photo de profil",
+        validators=[
+            FileAllowed(
+                ["jpg", "jpeg", "png", "webp"],
+                "Formats autorisés : JPG, JPEG, PNG et WEBP."
+            )
+        ]
+    )
+
+    submit = SubmitField("Enregistrer les modifications")
+
+    def validate_username(self, field):
+
+        username = field.data.strip()
+
+        existing_user = User.query.filter(
+            User.username == username,
+            User.id != current_user.id
+        ).first()
+
+        if existing_user:
+            raise ValidationError("Ce pseudo est déjà utilisé.")
+
+    def validate_email(self, field):
+
+        email = field.data.strip().lower()
+
+        existing_user = User.query.filter(
+            User.email == email,
+            User.id != current_user.id
+        ).first()
+
+        if existing_user:
+            raise ValidationError(
+                "Cette adresse courriel est déjà utilisée."
+            )
