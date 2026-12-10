@@ -1,8 +1,10 @@
 from models.destination import Destination
+from models.user import User
+from models.user_trip import UserTrip
 from flask import Flask, render_template, request, jsonify
 from markupsafe import escape
 from extensions import db, migrate, login_manager
-from models.user import User
+
 from routes.auth_routes import auth as auth_blueprint
 from forms.auth_forms import LogoutForm
 

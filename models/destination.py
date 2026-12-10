@@ -27,5 +27,11 @@ class Destination(db.Model):
 
     longitude = db.Column(db.Float, nullable=False)
 
+    trips = db.relationship(
+        "UserTrip",
+        back_populates="destination"
+    )
+
     def __repr__(self):
         return f"<Destination {self.city}, {self.country}>"
+

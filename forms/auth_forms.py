@@ -1,12 +1,15 @@
 
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField, FileField
+from wtforms import StringField, PasswordField, SubmitField, FileField, SelectField, DateField, TextAreaField, IntegerField
 from wtforms.validators import (
     DataRequired,
     Length,
     Email,
     EqualTo,
-    ValidationError
+    ValidationError,
+    InputRequired,
+    Optional,
+    NumberRange,
 )
 from flask_wtf.file import FileAllowed
 from flask_login import current_user
@@ -149,3 +152,53 @@ class EditProfileForm(FlaskForm):
             raise ValidationError(
                 "Cette adresse courriel est déjà utilisée."
             )
+
+#user trip form
+class UserTripForm(FlaskForm):
+
+    destination_id = SelectField(
+        "Destination",
+        coerce=int,
+        validators=[InputRequired(message="Veuillez choisir une destination.")]
+    )
+
+    status = SelectField(
+        "Trip status",
+        choices=[
+            ("planned", "Planned"),
+            ("visited", "Visited")
+        ],
+        validators=[InputRequired()]
+    )
+
+    travel_date = DateField(
+        "Travel date",
+        format="%Y-%m-%d",
+        validators=[InputRequired(message="Veuillez sélectionner une date.")]
+    )
+
+    rating = IntegerField(
+        "Rating (1 to 5)",
+        validators=[
+            Optional(),
+            NumberRange(
+                min=1,
+                max=5,
+                message="La note doit être comprise entre 1 et 5."
+            )
+        ]
+    )
+
+    comment = TextAreaField(
+        "Your comment",
+        validators=[Optional()]
+    )
+
+    submit = SubmitField("Save trip")
+
+    def validate_comment(self, field):
+        if self.status.data == "visited":
+            if not (field.data or "").strip():
+                raise ValidationError(
+                    "Veuillez ajouter un commentaire pour un voyage visité."
+                )
