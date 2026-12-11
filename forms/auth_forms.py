@@ -156,12 +156,38 @@ class EditProfileForm(FlaskForm):
 #user trip form
 class UserTripForm(FlaskForm):
 
-    destination_id = SelectField(
-        "Destination",
-        coerce=int,
-        validators=[InputRequired(message="Veuillez choisir une destination.")]
+    # Choose how to provide a destination.
+    destination_mode = SelectField(
+        "Destination option",
+        choices=[
+            ("existing", "Choose an existing destination"),
+            ("new", "Add a new destination")
+        ],
+        default="existing",
+        validators=[InputRequired()]
     )
 
+    # Existing destination.
+    destination_id = SelectField(
+        "Select a destination",
+        coerce=int,
+        choices=[
+            (0, "-- Select a destination --")
+        ]
+    )
+
+    # New destination.
+    new_city = StringField(
+        "City",
+        validators=[Length(max=100)]
+    )
+
+    new_country = StringField(
+        "Country",
+        validators=[Length(max=100)]
+    )
+
+    # Trip information.
     status = SelectField(
         "Trip status",
         choices=[
@@ -174,7 +200,11 @@ class UserTripForm(FlaskForm):
     travel_date = DateField(
         "Travel date",
         format="%Y-%m-%d",
-        validators=[InputRequired(message="Veuillez sélectionner une date.")]
+        validators=[
+            InputRequired(
+                message="Please select a travel date."
+            )
+        ]
     )
 
     rating = IntegerField(
@@ -184,21 +214,60 @@ class UserTripForm(FlaskForm):
             NumberRange(
                 min=1,
                 max=5,
-                message="La note doit être comprise entre 1 et 5."
+                message="Rating must be between 1 and 5."
             )
         ]
     )
 
     comment = TextAreaField(
         "Your comment",
-        validators=[Optional()]
+        validators=[
+            Length(
+                max=2000,
+                message="Your comment cannot exceed 2000 characters."
+            )
+        ]
     )
 
     submit = SubmitField("Save trip")
 
-    def validate_comment(self, field):
-        if self.status.data == "visited":
+    # Validate existing destination selection.
+    def validate_destination_id(self, field):
+
+        if self.destination_mode.data == "existing":
+
+            if not field.data or field.data <= 0:
+                raise ValidationError(
+                    "Please select an existing destination."
+                )
+
+    # Validate new city.
+    def validate_new_city(self, field):
+
+        if self.destination_mode.data == "new":
+
             if not (field.data or "").strip():
                 raise ValidationError(
-                    "Veuillez ajouter un commentaire pour un voyage visité."
+                    "Please enter a city."
                 )
+
+    # Validate new country.
+    def validate_new_country(self, field):
+
+        if self.destination_mode.data == "new":
+
+            if not (field.data or "").strip():
+                raise ValidationError(
+                    "Please enter a country."
+                )
+
+    # Validate comment for visited trips.
+    def validate_comment(self, field):
+
+        if self.status.data == "visited":
+
+            if not (field.data or "").strip():
+                raise ValidationError(
+                    "Please add a comment for a visited destination."
+                )
+

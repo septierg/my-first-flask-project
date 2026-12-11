@@ -1,0 +1,233 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add a Trip | Travel Explorer{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ url_for('static', filename='trips.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<main class="trip-page">
+
+    <section class="trip-form-container">
+
+        <h1>Add a Trip</h1>
+
+        <p>
+            Add a destination to your personal travel list.
+            Share your experiences with the community.
+        </p>
+
+        <!-- FORM -->
+        <form method="POST" action="{{ url_for('auth.add_trip') }}">
+
+            {{ form.hidden_tag() }}
+
+            <!-- Destination mode -->
+            <div class="form-group">
+
+                {{ form.destination_mode.label }}
+
+                {{ form.destination_mode(id="destination-mode") }}
+
+                {% for error in form.destination_mode.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Existing destination -->
+            <div
+                class="form-group"
+                id="existing-destination-fields"
+            >
+
+                {{ form.destination_id.label }}
+
+                {{ form.destination_id(id="destination-id") }}
+
+                {% for error in form.destination_id.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+
+            <!-- New destination -->
+            <div
+                id="new-destination-fields"
+                class="trip-new-destination"
+                hidden
+            >
+
+                <h3>Add a new destination</h3>
+
+                <p>
+                    Can't find your destination?
+                    Add it to the Travel Explorer community catalogue.
+                </p>
+
+                <div class="form-group">
+
+                    {{ form.new_city.label }}
+
+                    {{ form.new_city(
+                        placeholder="e.g. New York",
+                        maxlength="100"
+                    ) }}
+
+                    {% for error in form.new_city.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <div class="form-group">
+
+                    {{ form.new_country.label }}
+
+                    {{ form.new_country(
+                        placeholder="e.g. United States",
+                        maxlength="100"
+                    ) }}
+
+                    {% for error in form.new_country.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <p class="trip-destination-note">
+                    Existing destinations are automatically detected
+                    to prevent duplicates.
+                </p>
+
+            </div>
+
+
+            <!-- Status -->
+            <div class="form-group">
+
+                {{ form.status.label }}
+
+                {{ form.status() }}
+
+                {% for error in form.status.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Travel date -->
+            <div class="form-group">
+
+                {{ form.travel_date.label }}
+
+                {{ form.travel_date(type="date") }}
+
+                {% for error in form.travel_date.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Rating -->
+            <div class="form-group">
+
+                {{ form.rating.label }}
+
+                {{ form.rating(
+                    type="number",
+                    min="1",
+                    max="5",
+                    step="1"
+                ) }}
+
+                {% for error in form.rating.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Comment -->
+            <div class="form-group">
+
+                {{ form.comment.label }}
+
+                {{ form.comment(rows="5") }}
+
+                {% for error in form.comment.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Actions -->
+            <div class="form-actions">
+
+                <button type="submit">
+                    Save Trip
+                </button>
+
+                <a href="{{ url_for('auth.my_trips') }}">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+        <!-- END FORM -->
+
+
+    </section>
+
+</main>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modeSelect = document.getElementById("destination-mode");
+
+    const existingFields = document.getElementById(
+        "existing-destination-fields"
+    );
+
+    const newFields = document.getElementById(
+        "new-destination-fields"
+    );
+
+    function updateDestinationFields() {
+
+        const isNewDestination = modeSelect.value === "new";
+
+        existingFields.hidden = isNewDestination;
+        newFields.hidden = !isNewDestination;
+
+    }
+
+    modeSelect.addEventListener(
+        "change",
+        updateDestinationFields
+    );
+
+    // Initial display.
+    updateDestinationFields();
+
+});
+
+</script>
+
+{% endblock %}

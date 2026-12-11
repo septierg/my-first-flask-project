@@ -1,3 +1,4 @@
+
 from extensions import db
 
 
@@ -5,27 +6,85 @@ class Destination(db.Model):
 
     __tablename__ = "destinations"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
-    city = db.Column(db.String(100), nullable=False)
+    city = db.Column(
+        db.String(100),
+        nullable=False
+    )
 
-    country = db.Column(db.String(100), nullable=False)
+    country = db.Column(
+        db.String(100),
+        nullable=False
+    )
 
-    description = db.Column(db.Text, nullable=False)
+    # Clé normalisée pour empêcher les doublons.
+    # Nullable temporairement pendant la migration
+    # et le remplissage des destinations existantes.
+    normalized_key = db.Column(
+        db.String(220),
+        unique=True,
+        nullable=False
+    )
 
-    category = db.Column(db.String(50), nullable=False)
+    # Informations facultatives pour les destinations communautaires.
+    description = db.Column(
+        db.Text,
+        nullable=True
+    )
 
-    price = db.Column(db.Float, nullable=False)
+    category = db.Column(
+        db.String(50),
+        nullable=False,
+        default="Community"
+    )
 
-    rating = db.Column(db.Float, nullable=False)
+    price = db.Column(
+        db.Float,
+        nullable=True
+    )
 
-    popularity = db.Column(db.String(100))
+    rating = db.Column(
+        db.Float,
+        nullable=True
+    )
 
-    image = db.Column(db.Text, nullable=False)
+    popularity = db.Column(
+        db.String(100),
+        nullable=True
+    )
 
-    latitude = db.Column(db.Float, nullable=False)
+    image = db.Column(
+        db.Text,
+        nullable=True
+    )
 
-    longitude = db.Column(db.Float, nullable=False)
+    latitude = db.Column(
+        db.Float,
+        nullable=True
+    )
+
+    longitude = db.Column(
+        db.Float,
+        nullable=True
+    )
+
+    # Utilisateur ayant créé la destination.
+    # Null pour les destinations initiales du catalogue.
+    created_by_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=True
+    )
+
+    creator = db.relationship(
+        "User",
+        foreign_keys=[created_by_id],
+        backref="created_destinations"
+    )
 
     trips = db.relationship(
         "UserTrip",
@@ -34,4 +93,3 @@ class Destination(db.Model):
 
     def __repr__(self):
         return f"<Destination {self.city}, {self.country}>"
-

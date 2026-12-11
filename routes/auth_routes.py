@@ -3,6 +3,10 @@ from pathlib import Path
 from uuid import uuid4
 from extensions import db
 from models.user import User
+from models.destination import Destination
+from models.user_trip import UserTrip
+from sqlalchemy.exc import IntegrityError
+from services.destination_normalizer import build_destination_key
 
 from flask import (
     Blueprint,
@@ -24,7 +28,8 @@ from forms.auth_forms import (
     RegistrationForm,
     LoginForm,
     LogoutForm,
-    EditProfileForm
+    EditProfileForm,
+    UserTripForm
 )
 
 
@@ -42,6 +47,221 @@ def dashboard():
         logout_form=logout_form
     )
 
+
+#add a trip
+
+# Add a trip
+@auth.route("/trips/add", methods=["GET", "POST"])
+@login_required
+def add_trip():
+
+    form = UserTripForm()
+
+    # Load existing destinations from PostgreSQL.
+    destinations = Destination.query.order_by(
+        Destination.city.asc()
+    ).all()
+
+    form.destination_id.choices = [
+        (0, "-- Select a destination --")
+    ] + [
+        (
+            destination.id,
+            f"{destination.city}, {destination.country}"
+        )
+        for destination in destinations
+    ]
+
+    if form.validate_on_submit():
+
+        use_new_destination = (
+            form.destination_mode.data == "new"
+        )
+
+        normalized_key = None
+        destination_reused = False
+
+        try:
+
+            # OPTION 1: Select an existing destination.
+            if not use_new_destination:
+
+                destination = db.session.get(
+                    Destination,
+                    form.destination_id.data
+                )
+
+                if not destination:
+
+                    form.destination_id.errors.append(
+                        "This destination is no longer available."
+                    )
+
+                    return render_template(
+                        "add_trip.html",
+                        form=form
+                    )
+
+            # OPTION 2: Create or reuse a destination.
+            else:
+
+                city = form.new_city.data.strip()
+                country = form.new_country.data.strip()
+
+                normalized_key = build_destination_key(
+                    city,
+                    country
+                )
+
+                # Check whether the destination already exists.
+                destination = Destination.query.filter_by(
+                    normalized_key=normalized_key
+                ).first()
+
+                if destination:
+
+                    # Reuse the existing destination.
+                    destination_reused = True
+
+                else:
+
+                    # Create a new community destination.
+                    destination = Destination(
+                        city=city,
+                        country=country,
+                        normalized_key=normalized_key,
+                        category="Community",
+                        created_by_id=current_user.id
+                    )
+
+                    db.session.add(destination)
+
+                    # Insert destination before creating the trip.
+                    db.session.flush()
+
+            # Create the user's trip.
+            trip = UserTrip(
+                user_id=current_user.id,
+                destination_id=destination.id,
+                status=form.status.data,
+                travel_date=form.travel_date.data,
+                rating=form.rating.data,
+                comment=(form.comment.data or "").strip() or None
+            )
+
+            db.session.add(trip)
+            db.session.commit()
+
+            if destination_reused:
+
+                flash(
+                    "This destination already exists. "
+                    "We reused the existing catalogue entry.",
+                    "info"
+                )
+
+            flash(
+                "Your trip has been added successfully!",
+                "success"
+            )
+
+            return redirect(url_for("auth.my_trips"))
+
+        except IntegrityError:
+
+            db.session.rollback()
+
+            # Handle a possible simultaneous creation of
+            # the same destination by another user.
+            if use_new_destination and normalized_key:
+
+                existing_destination = Destination.query.filter_by(
+                    normalized_key=normalized_key
+                ).first()
+
+                if existing_destination:
+
+                    try:
+
+                        trip = UserTrip(
+                            user_id=current_user.id,
+                            destination_id=existing_destination.id,
+                            status=form.status.data,
+                            travel_date=form.travel_date.data,
+                            rating=form.rating.data,
+                            comment=(form.comment.data or "").strip() or None
+                        )
+
+                        db.session.add(trip)
+                        db.session.commit()
+
+                        flash(
+                            "This destination was added by another user. "
+                            "We reused the existing destination.",
+                            "info"
+                        )
+
+                        flash(
+                            "Your trip has been added successfully!",
+                            "success"
+                        )
+
+                        return redirect(url_for("auth.my_trips"))
+
+                    except Exception:
+
+                        db.session.rollback()
+
+                        current_app.logger.exception(
+                            "Error while reusing an existing destination."
+                        )
+
+            flash(
+                "Unable to save your trip. "
+                "Please check the destination and try again.",
+                "danger"
+            )
+
+        except ValueError as error:
+
+            db.session.rollback()
+
+            flash(str(error), "danger")
+
+        except Exception:
+
+            db.session.rollback()
+
+            current_app.logger.exception(
+                "Error while creating a trip."
+            )
+
+            flash(
+                "An unexpected error occurred. Please try again.",
+                "danger"
+            )
+
+    return render_template(
+        "add_trip.html",
+        form=form
+    )
+
+
+# My trips
+@auth.route("/my-trips")
+@login_required
+def my_trips():
+
+    trips = UserTrip.query.filter_by(
+        user_id=current_user.id
+    ).order_by(
+        UserTrip.travel_date.desc()
+    ).all()
+
+    return render_template(
+        "my_trips.html",
+        trips=trips
+    )
 
 
 #edit profile

@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Trips | Travel Explorer{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ url_for('static', filename='trips.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<main class="trips-page">
+
+    <header class="trips-heading">
+        <div>
+            <span class="trips-eyebrow">YOUR TRAVEL JOURNEY</span>
+            <h1>My Trips</h1>
+            <p>Keep track of the places you've visited and the ones you dream of exploring.</p>
+        </div>
+
+        <a href="{{ url_for('auth.add_trip') }}" class="trip-primary-button">
+            + Add a trip
+        </a>
+    </header>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="trip-alert trip-alert--{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if trips %}
+
+        <section class="trip-grid">
+
+            {% for trip in trips %}
+
+                <article class="trip-card">
+
+                    {% if trip.destination.image %}
+                        <div class="trip-card-image">
+                            <img
+                                src="{{ trip.destination.image }}"
+                                alt="{{ trip.destination.city }}"
+                                loading="lazy"
+                            >
+                        </div>
+                    {% endif %}
+
+                    <div class="trip-card-content">
+
+                        <div class="trip-card-top">
+
+                            <span class="trip-status trip-status--{{ trip.status }}">
+                                {{ trip.status|capitalize }}
+                            </span>
+
+                            {% if trip.rating %}
+                                <span class="trip-rating">
+                                    ★ {{ trip.rating }}/5
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <h2>
+                            {{ trip.destination.city }},
+                            {{ trip.destination.country }}
+                        </h2>
+
+                        <p class="trip-date">
+                            <span>Travel date</span>
+                            {{ trip.travel_date.strftime('%B %d, %Y') if trip.travel_date else 'Not specified' }}
+                        </p>
+
+                        {% if trip.comment %}
+                            <p class="trip-comment">
+                                {{ trip.comment }}
+                            </p>
+                        {% else %}
+                            <p class="trip-comment trip-comment--empty">
+                                No comment added yet.
+                            </p>
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+    {% else %}
+
+        <section class="trips-empty-state">
+
+            <div class="empty-icon">✈</div>
+
+            <h2>Your journey starts here!</h2>
+
+            <p>
+                You haven't added any trips yet.
+                Start building your personal travel collection.
+            </p>
+
+            <a href="{{ url_for('auth.add_trip') }}" class="trip-primary-button">
+                Add your first trip
+            </a>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+{% endblock %}

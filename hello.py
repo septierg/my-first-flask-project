@@ -119,13 +119,5 @@ def show_post(post_id):
     # show the post with the given id, the id is an integer
     return f'Post {post_id}'
 
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    if request.method == 'POST':
-        return "do_the_login()"
-    else:
-        return "show_the_login_form()"
-
-
 if __name__ == '__main__':
     app.run(debug=True)
