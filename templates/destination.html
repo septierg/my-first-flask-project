@@ -22,20 +22,54 @@
 
         <div class="destination-details">
 
-            <img src="{{ destination.image }}"
-                 alt="{{ destination.city }}">
+            <!-- Destination image -->
+            {% if destination.image %}
 
-            <span>{{ destination.category }}</span>
+                <img
+                    src="{{ destination.image }}"
+                    alt="{{ destination.city }}"
+                >
 
+            {% else %}
+
+                <div class="destination-image-placeholder">
+                    <span>Image coming soon</span>
+                </div>
+
+            {% endif %}
+
+
+            <!-- Category -->
+            <span>
+                {{ destination.category or "Community" }}
+            </span>
+
+
+            <!-- City and country -->
             <h1>{{ destination.city }}</h1>
 
             <h2>{{ destination.country }}</h2>
 
-            <p>{{ destination.description }}</p>
 
+            <!-- Description -->
+            {% if destination.description %}
+
+                <p>{{ destination.description }}</p>
+
+            {% else %}
+
+                <p class="destination-unavailable">
+                    Description coming soon.
+                </p>
+
+            {% endif %}
+
+
+            <!-- Weather -->
             <div class="weather-info">
 
-                {% if destination.weather %}
+                {% if destination.weather
+                      and destination.weather.temperature is not none %}
 
                     <span class="weather-temperature">
                         {{ destination.weather.temperature }}°C
@@ -55,18 +89,48 @@
 
             </div>
 
-            <p>
-                Rating: ★ {{ destination.rating }}
-            </p>
 
-            <p>
-                Average daily budget:
-                <strong>${{ destination.price }} / day</strong>
-            </p>
+            <!-- Rating -->
+            {% if destination.rating is not none %}
 
-            <p>
-                Popularity: {{ destination.popularity }}
-            </p>
+                <p>
+                    Rating: ★ {{ destination.rating }}
+                </p>
+
+            {% else %}
+
+                <p class="destination-unavailable">
+                    No catalogue rating available yet.
+                </p>
+
+            {% endif %}
+
+
+            <!-- Price -->
+            {% if destination.price is not none %}
+
+                <p>
+                    Average daily budget:
+                    <strong>${{ destination.price }} / day</strong>
+                </p>
+
+            {% else %}
+
+                <p class="destination-unavailable">
+                    Average daily budget not available.
+                </p>
+
+            {% endif %}
+
+
+            <!-- Popularity -->
+            {% if destination.popularity %}
+
+                <p>
+                    Popularity: {{ destination.popularity }}
+                </p>
+
+            {% endif %}
 
         </div>
 

@@ -49,8 +49,6 @@ def dashboard():
 
 
 #add a trip
-
-# Add a trip
 @auth.route("/trips/add", methods=["GET", "POST"])
 @login_required
 def add_trip():

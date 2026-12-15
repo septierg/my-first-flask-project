@@ -8,7 +8,10 @@ from extensions import db, migrate, login_manager
 from routes.auth_routes import auth as auth_blueprint
 from forms.auth_forms import LogoutForm
 
-from services.destination_service import get_destinations_with_weather
+from services.destination_service import (
+    get_destinations_with_weather,
+    get_destination_with_weather
+)
 
 app = Flask(__name__)
 
@@ -70,21 +73,10 @@ def get_destinations():
     return jsonify(filtered_destinations)
 
 
-
-
 @app.route('/destinations/<int:destination_id>')
 def show_destination(destination_id):
 
-    destinations = get_destinations_with_weather()
-
-    destination = next(
-        (
-            destination
-            for destination in destinations
-            if destination['id'] == destination_id
-        ),
-        None
-    )
+    destination = get_destination_with_weather(destination_id)
 
     if destination is None:
         return "Destination not found", 404
@@ -95,7 +87,6 @@ def show_destination(destination_id):
     )
 
 
-
 @login_manager.user_loader
 def load_user(user_id):
     try:
@@ -103,11 +94,6 @@ def load_user(user_id):
     except (ValueError, TypeError):
         return None
 
-
-@app.route("/bboy")
-def bboy():
-    name = request.args.get("name", "Bourik")
-    return f"Hello, {escape(name)}!"
 
 @app.route('/user/<username>')
 def show_user_profile(username):

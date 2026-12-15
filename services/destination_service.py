@@ -1,32 +1,110 @@
+
 import json
+import logging
 from pathlib import Path
+
 import requests
 
+from sqlalchemy.exc import SQLAlchemyError
 
-# Get the project directory
+from extensions import db
+from models.destination import Destination
+
+
+logger = logging.getLogger(__name__)
+
+# Get the project directory.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Define the JSON file path
-DATA_FILE = BASE_DIR / 'data' / 'destinations.json'
+# Define the JSON fallback file.
+DATA_FILE = BASE_DIR / "data" / "destinations.json"
 
-# Load destinations from Computer to JSON and handling error at the same time
+
+# =====================================
+# JSON FALLBACK
+# =====================================
+
 def load_destinations():
+    """
+    Load destinations from the JSON fallback file.
+    """
 
     try:
-        with open(DATA_FILE, 'r', encoding='utf-8') as file:
+        with open(DATA_FILE, "r", encoding="utf-8") as file:
             destinations = json.load(file)
 
     except FileNotFoundError:
-        raise FileNotFoundError("The destinations.json file was not found.")
+        raise FileNotFoundError(
+            "The destinations.json file was not found."
+        )
 
     except json.JSONDecodeError:
-        raise ValueError("The destinations.json file contains invalid JSON.")
+        raise ValueError(
+            "The destinations.json file contains invalid JSON."
+        )
 
     return destinations
 
 
-#API CALL to get the weather 
+# =====================================
+# DATABASE
+# =====================================
+
+def get_destinations_from_database():
+    """
+    Retrieve destinations from PostgreSQL.
+
+    Convert SQLAlchemy objects into dictionaries
+    to preserve compatibility with existing templates.
+    """
+
+    destinations = Destination.query.order_by(
+        Destination.id.asc()
+    ).all()
+
+    return [
+        {
+            "id": destination.id,
+            "city": destination.city,
+            "country": destination.country,
+            "description": destination.description,
+            "category": destination.category,
+            "price": destination.price,
+            "rating": destination.rating,
+            "popularity": destination.popularity,
+            "image": destination.image,
+            "latitude": destination.latitude,
+            "longitude": destination.longitude,
+            "normalized_key": destination.normalized_key,
+            "created_by_id": destination.created_by_id
+        }
+        for destination in destinations
+    ]
+
+
+# =====================================
+# WEATHER API
+# =====================================
+
 def get_weather(latitude, longitude):
+    """
+    Retrieve current weather from Open-Meteo.
+
+    Skip the API request when GPS coordinates
+    are missing or invalid.
+    """
+
+    # Coordinates are optional for community destinations.
+    if latitude is None or longitude is None:
+        return None
+
+    try:
+        latitude = float(latitude)
+        longitude = float(longitude)
+
+    except (TypeError, ValueError):
+        logger.warning("Invalid GPS coordinates.")
+        return None
 
     url = "https://api.open-meteo.com/v1/forecast"
 
@@ -38,47 +116,141 @@ def get_weather(latitude, longitude):
     }
 
     try:
-        response = requests.get(url, params=params, timeout=10)
+        response = requests.get(
+            url,
+            params=params,
+            timeout=10
+        )
 
-        # Check if the HTTP request was successful
         response.raise_for_status()
 
-        # Convert API response into a Python dictionary
-        # Read JSON from HTTP Server
         weather_data = response.json()
 
+        current_weather = weather_data["current"]
+
+        weather_code = current_weather["weather_code"]
+
         return {
-            "temperature": weather_data["current"]["temperature_2m"],
-            "weather_code": weather_data["current"]["weather_code"],
-            "description": get_weather_description(
-                weather_data["current"]["weather_code"]
-            ),
-            "time": weather_data["current"]["time"]
+            "temperature": current_weather["temperature_2m"],
+            "weather_code": weather_code,
+            "description": get_weather_description(weather_code),
+            "time": current_weather["time"]
         }
 
-    except requests.RequestException as error:
-        print(f"Weather API request failed: {error}")
+    except requests.RequestException:
+        logger.exception("Weather API request failed.")
         return None
 
-    except (KeyError, TypeError, ValueError) as error:
-        print(f"Invalid weather API response: {error}")
+    except (KeyError, TypeError, ValueError):
+        logger.exception("Invalid weather API response.")
         return None
-    
+
+
+# =====================================
+# DESTINATIONS + WEATHER
+# =====================================
+
+def get_destination_with_weather(destination_id):
+    """
+    Retrieve one destination from PostgreSQL.
+    Use JSON as fallback if PostgreSQL is unavailable
+    or contains no destinations.
+    Retrieve weather only for this destination.
+    """
+
+    try:
+        destinations = get_destinations_from_database()
+
+        if not destinations:
+            destinations = load_destinations()
+
+    except SQLAlchemyError:
+
+        db.session.rollback()
+
+        logger.exception(
+            "Unable to retrieve destination from PostgreSQL. "
+            "Using JSON fallback."
+        )
+
+        destinations = load_destinations()
+
+    destination = next(
+        (
+            item for item in destinations
+            if item["id"] == destination_id
+        ),
+        None
+    )
+
+    if destination is None:
+        return None
+
+    destination["weather"] = get_weather(
+        destination.get("latitude"),
+        destination.get("longitude")
+    )
+
+    return destination
+
+
+
 
 def get_destinations_with_weather():
+    """
+    PostgreSQL is the primary destination source.
+    JSON is used as fallback if the database is
+    unavailable or contains no destinations.
 
-    destinations = load_destinations()
+    Weather is retrieved only when coordinates exist.
+    """
 
+    try:
+
+        destinations = get_destinations_from_database()
+
+        if destinations:
+
+            logger.info(
+                "Loading destinations from PostgreSQL."
+            )
+
+        else:
+
+            logger.warning(
+                "PostgreSQL contains no destinations. "
+                "Using JSON fallback."
+            )
+
+            destinations = load_destinations()
+
+    except SQLAlchemyError:
+
+        db.session.rollback()
+
+        logger.exception(
+            "Unable to retrieve destinations from PostgreSQL. "
+            "Using JSON fallback."
+        )
+
+        destinations = load_destinations()
+
+    # Enrich destinations with weather information.
     for destination in destinations:
 
         weather = get_weather(
-            destination['latitude'],
-            destination['longitude']
+            destination.get("latitude"),
+            destination.get("longitude")
         )
 
-        destination['weather'] = weather
+        destination["weather"] = weather
 
     return destinations
+
+
+# =====================================
+# WEATHER DESCRIPTION
+# =====================================
 
 def get_weather_description(weather_code):
 
@@ -104,4 +276,7 @@ def get_weather_description(weather_code):
         95: "Thunderstorm"
     }
 
-    return weather_conditions.get(weather_code, "Unknown conditions")
+    return weather_conditions.get(
+        weather_code,
+        "Unknown conditions"
+    )

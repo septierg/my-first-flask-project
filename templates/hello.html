@@ -58,59 +58,108 @@
                 <article class="destination-card">
 
                     <div class="card-image">
-                        <img src="{{ destination.image }}"
-                             alt="{{ destination.city }}">
+
+                        {% if destination.image %}
+
+                            <img src="{{ destination.image }}"
+                                alt="{{ destination.city }}">
+
+                        {% else %}
+
+                            <div class="destination-image-placeholder">
+                                Image coming soon
+                            </div>
+
+                        {% endif %}
 
                         <span class="category">
-                            {{ destination.category }}
+                            {{ destination.category or "Community" }}
                         </span>
+
                     </div>
+
 
                     <div class="card-content">
 
                         <div class="card-location">
                             <span>📍 {{ destination.country }}</span>
+                            {% if destination.rating is not none %}
+
                             <span class="rating">
                                 ★ {{ destination.rating }}
                             </span>
+
+                        {% else %}
+
+                            <span class="rating-unavailable">
+                                No rating yet
+                            </span>
+
+                        {% endif %}
                         </div>
 
                         <h3>{{ destination.city }}</h3>
 
                         <p class="description">
-                            {{ destination.description }}
+
+                            {% if destination.description %}
+
+                                {{ destination.description }}
+
+                            {% else %}
+
+                                Description coming soon.
+
+                            {% endif %}
+
                         </p>
 
                         <div class="weather-info">
 
-                        {% if destination.weather %}
-                            <span class="weather-temperature">
-                                {{ destination.weather.temperature }}°C
-                            </span>
+                            {% if destination.weather
+                                and destination.weather.temperature is not none %}
 
-                            <span class="weather-description">
-                                {{ destination.weather.description }}
-                            </span>
+                                <span class="weather-temperature">
+                                    {{ destination.weather.temperature }}°C
+                                </span>
 
-                        {% else %}
-                            <span class="weather-unavailable">
-                                Weather information currently unavailable
-                            </span>
-                        {% endif %}
+                                <span class="weather-description">
+                                    {{ destination.weather.description }}
+                                </span>
+
+                            {% else %}
+
+                                <span class="weather-unavailable">
+                                    Weather information currently unavailable
+                                </span>
+
+                            {% endif %}
 
                         </div>
 
                         <div class="card-footer">
 
                             <div>
-                                <span class="price-label">
-                                    Average daily budget
-                                </span>
 
-                                <strong>
-                                    ${{ destination.price }}
-                                    <small>/ day</small>
-                                </strong>
+                                {% if destination.price is not none %}
+
+                                    <span class="price-label">
+                                        Average daily budget
+                                    </span>
+
+                                    <strong>
+                                        ${{ destination.price }}
+                                        <small>/ day</small>
+                                    </strong>
+
+                                {% else %}
+
+                                    <span class="price-label">
+                                        Budget not available
+                                    </span>
+
+                                {% endif %}
+
                             </div>        
 
                             <a href="{{ url_for('show_destination', destination_id=destination.id) }}"
@@ -118,9 +167,13 @@
                                     View destination
                             </a>
 
-                            <span class="popularity">
-                                {{ destination.popularity }}
-                            </span>
+                            {% if destination.popularity %}
+
+                                <span class="popularity">
+                                    {{ destination.popularity }}
+                                </span>
+
+                            {% endif %}
 
                         </div>
 
@@ -147,7 +200,7 @@
 
 <script>
 
-    const selectElement = document.getElementById('category-select');
+const selectElement = document.getElementById('category-select');
 const resultsDiv = document.getElementById('results');
 
 selectElement.addEventListener('change', async (event) => {
@@ -186,7 +239,21 @@ selectElement.addEventListener('change', async (event) => {
 });
 
 
-// Function to display destination cards
+// Escape values coming from the database before inserting them into HTML.
+function escapeHtml(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+
+}
+
+
+// Function to display destination cards.
 function displayDestinations(destinations) {
 
     resultsDiv.innerHTML = '';
@@ -196,8 +263,10 @@ function displayDestinations(destinations) {
     countElement.textContent = `${destinations.length} destinations`;
 
     if (destinations.length === 0) {
+
         resultsDiv.innerHTML = '<p>No destinations found.</p>';
         return;
+
     }
 
     destinations.forEach(destination => {
@@ -206,14 +275,106 @@ function displayDestinations(destinations) {
 
         card.classList.add('destination-card');
 
+        // Image.
+        const imageMarkup = destination.image
+            ? `
+                <img src="${escapeHtml(destination.image)}"
+                     alt="${escapeHtml(destination.city)}">
+              `
+            : `
+                <div class="destination-image-placeholder">
+                    Image coming soon
+                </div>
+              `;
+
+
+        // Rating.
+        const ratingMarkup =
+            destination.rating !== null &&
+            destination.rating !== undefined
+            ? `
+                <span class="rating">
+                    ★ ${escapeHtml(destination.rating)}
+                </span>
+              `
+            : `
+                <span class="rating-unavailable">
+                    No rating yet
+                </span>
+              `;
+
+
+        // Description.
+        const descriptionMarkup = destination.description
+            ? escapeHtml(destination.description)
+            : 'Description coming soon.';
+
+
+        // Weather.
+        const weatherMarkup =
+            destination.weather &&
+            destination.weather.temperature !== null &&
+            destination.weather.temperature !== undefined
+            ? `
+                <div class="weather-info">
+
+                    <span class="weather-temperature">
+                        ${escapeHtml(destination.weather.temperature)}°C
+                    </span>
+
+                    <span class="weather-description">
+                        ${escapeHtml(destination.weather.description)}
+                    </span>
+
+                </div>
+              `
+            : `
+                <div class="weather-info">
+                    <span class="weather-unavailable">
+                        Weather information currently unavailable
+                    </span>
+                </div>
+              `;
+
+
+        // Budget.
+        const priceMarkup =
+            destination.price !== null &&
+            destination.price !== undefined
+            ? `
+                <span class="price-label">
+                    Average daily budget
+                </span>
+
+                <strong>
+                    $${escapeHtml(destination.price)}
+                    <small>/ day</small>
+                </strong>
+              `
+            : `
+                <span class="price-label">
+                    Budget not available
+                </span>
+              `;
+
+
+        // Popularity.
+        const popularityMarkup = destination.popularity
+            ? `
+                <span class="popularity">
+                    ${escapeHtml(destination.popularity)}
+                </span>
+              `
+            : '';
+
+
         card.innerHTML = `
             <div class="card-image">
 
-                <img src="${destination.image}"
-                     alt="${destination.city}">
+                ${imageMarkup}
 
                 <span class="category">
-                    ${destination.category}
+                    ${escapeHtml(destination.category || 'Community')}
                 </span>
 
             </div>
@@ -222,66 +383,38 @@ function displayDestinations(destinations) {
 
                 <div class="card-location">
 
-                    <span>📍 ${destination.country}</span>
-
-                    <span class="rating">
-                        ★ ${destination.rating}
+                    <span>
+                        📍 ${escapeHtml(destination.country)}
                     </span>
+
+                    ${ratingMarkup}
 
                 </div>
 
-                <h3>${destination.city}</h3>
+                <h3>
+                    ${escapeHtml(destination.city)}
+                </h3>
 
                 <p class="description">
-                    ${destination.description}
+                    ${descriptionMarkup}
                 </p>
 
-                ${destination.weather
-                    ? `
-                        <div class="weather-info">
-                            <span class="weather-temperature">
-                                ${destination.weather.temperature}°C
-                            </span>
-
-                            <span class="weather-description">
-                                ${destination.weather.description}
-                            </span>
-                        </div>
-                    `
-                    : `
-                        <div class="weather-info">
-                            <span class="weather-unavailable">
-                                Weather information currently unavailable
-                            </span>
-                        </div>
-                    `
-                }
+                ${weatherMarkup}
 
                 <div class="card-footer">
 
                     <div>
-
-                        <span class="price-label">
-                            Average daily budget
-                        </span>
-
-                        <strong>
-                            $${destination.price}
-                            <small>/ day</small>
-                        </strong>
-
+                        ${priceMarkup}
                     </div>
 
-                    <a href="/destinations/${destination.id}" class="details-button">
+                    <a href="/destinations/${Number(destination.id)}"
+                       class="details-button">
                         View destination
                     </a>
 
-                    <span class="popularity">
-                        ${destination.popularity}
-                    </span>
+                    ${popularityMarkup}
 
                 </div>
-
 
             </div>
         `;
@@ -296,4 +429,3 @@ function displayDestinations(destinations) {
 
 {% endblock %}
 
-</html>
