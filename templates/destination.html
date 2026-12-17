@@ -22,12 +22,24 @@
 
         <div class="destination-details">
 
-            <!-- Destination image -->
-            {% if destination.image %}
+            <!-- 1. Destination image -->
+            {% if destination.image_filename %}
+
+                <img
+                    src="{{ url_for(
+                        'destination_image',
+                        destination_id=destination.id
+                    ) }}"
+                    alt="{{ destination.city }}"
+                    class="destination-image"
+                >
+
+            {% elif destination.image %}
 
                 <img
                     src="{{ destination.image }}"
                     alt="{{ destination.city }}"
+                    class="destination-image"
                 >
 
             {% else %}
@@ -37,21 +49,42 @@
                 </div>
 
             {% endif %}
+           
 
 
-            <!-- Category -->
+            <!-- 2. Category -->
             <span>
                 {{ destination.category or "Community" }}
             </span>
 
 
-            <!-- City and country -->
+            <!-- 3. City and country -->
             <h1>{{ destination.city }}</h1>
 
             <h2>{{ destination.country }}</h2>
 
+            <!-- 4. Destination management button -->
+            {% if can_edit_destination %}
 
-            <!-- Description -->
+                <div class="destination-management-actions">
+
+                    <a
+                        href="{{ url_for(
+                            'auth.edit_destination',
+                            destination_id=destination.id
+                        ) }}"
+                        class="destination-edit-button"
+                    >
+                        <span>✏️</span>
+                        Edit Destination
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- 5. Description -->
             {% if destination.description %}
 
                 <p>{{ destination.description }}</p>
@@ -65,11 +98,11 @@
             {% endif %}
 
 
-            <!-- Weather -->
+            <!-- 6. Weather -->
             <div class="weather-info">
 
                 {% if destination.weather
-                      and destination.weather.temperature is not none %}
+                    and destination.weather.temperature is not none %}
 
                     <span class="weather-temperature">
                         {{ destination.weather.temperature }}°C
@@ -90,7 +123,7 @@
             </div>
 
 
-            <!-- Rating -->
+            <!-- 7. Rating -->
             {% if destination.rating is not none %}
 
                 <p>
@@ -106,7 +139,7 @@
             {% endif %}
 
 
-            <!-- Price -->
+            <!-- 8. Price -->
             {% if destination.price is not none %}
 
                 <p>
@@ -123,7 +156,7 @@
             {% endif %}
 
 
-            <!-- Popularity -->
+            <!-- 9. Popularity -->
             {% if destination.popularity %}
 
                 <p>
@@ -133,6 +166,9 @@
             {% endif %}
 
         </div>
+
+
+   
 
     </main>
 

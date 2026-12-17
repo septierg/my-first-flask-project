@@ -1,9 +1,12 @@
 from models.destination import Destination
 from models.user import User
 from models.user_trip import UserTrip
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, abort, current_app, send_from_directory
 from markupsafe import escape
 from extensions import db, migrate, login_manager
+
+from pathlib import Path
+from flask_login import current_user
 
 from routes.auth_routes import auth as auth_blueprint
 from forms.auth_forms import LogoutForm
@@ -12,6 +15,7 @@ from services.destination_service import (
     get_destinations_with_weather,
     get_destination_with_weather
 )
+from services.destination_permissions import can_edit_destination
 
 app = Flask(__name__)
 
@@ -73,18 +77,65 @@ def get_destinations():
     return jsonify(filtered_destinations)
 
 
+
+# Destination details
 @app.route('/destinations/<int:destination_id>')
 def show_destination(destination_id):
 
+    # Load destination information and weather.
     destination = get_destination_with_weather(destination_id)
 
     if destination is None:
-        return "Destination not found", 404
+        abort(404)
+
+    # Retrieve the SQLAlchemy destination object
+    # to evaluate editing permissions.
+    destination_record = db.session.get(
+        Destination,
+        destination_id
+    )
+
+    can_edit = False
+
+    if current_user.is_authenticated and destination_record:
+
+        can_edit = can_edit_destination(
+            destination_record,
+            current_user
+        )
 
     return render_template(
-        'destination.html',
-        destination=destination
+        "destination.html",
+        destination=destination,
+        can_edit_destination=can_edit
     )
+
+
+# Public destination image
+@app.route("/destination-image/<int:destination_id>")
+def destination_image(destination_id):
+
+    # Retrieve the destination.
+    destination = db.session.get(
+        Destination,
+        destination_id
+    )
+
+    if not destination or not destination.image_filename:
+        abort(404)
+
+    # Dedicated folder for destination images.
+    upload_folder = (
+        Path(current_app.instance_path)
+        / "uploads"
+        / "destination_photos"
+    )
+
+    return send_from_directory(
+        upload_folder,
+        destination.image_filename
+    )
+
 
 
 @login_manager.user_loader

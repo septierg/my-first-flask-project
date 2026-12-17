@@ -1,6 +1,6 @@
 
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField, FileField, SelectField, DateField, TextAreaField, IntegerField, BooleanField
+from wtforms import StringField, PasswordField, SubmitField, FileField, SelectField, DateField, TextAreaField, FloatField, IntegerField, BooleanField
 from wtforms.validators import (
     DataRequired,
     Length,
@@ -354,3 +354,55 @@ class EditTripForm(FlaskForm):
                 raise ValidationError(
                     "Please add a comment for a visited trip."
                 )
+
+
+# edit destination form
+class EditDestinationForm(FlaskForm):
+
+    # General description.
+    description = TextAreaField(
+        "Destination description",
+        validators=[
+            Optional(),
+            Length(
+                max=5000,
+                message="Description cannot exceed 5000 characters."
+            )
+        ]
+    )
+
+    # Destination category.
+    category = StringField(
+        "Category",
+        validators=[
+            InputRequired(
+                message="Please enter a category."
+            ),
+            Length(max=50)
+        ]
+    )
+
+    # Average daily budget.
+    price = FloatField(
+        "Average daily budget",
+        validators=[
+            Optional(),
+            NumberRange(
+                min=0,
+                message="Budget cannot be negative."
+            )
+        ]
+    )
+
+    # General destination image.
+    image_file = FileField(
+        "Destination image",
+        validators=[Optional()]
+    )
+
+    # Remove existing uploaded image.
+    remove_image = BooleanField(
+        "Remove current image"
+    )
+
+    submit = SubmitField("Save destination")

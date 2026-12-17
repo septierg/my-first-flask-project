@@ -5,8 +5,10 @@ from extensions import db
 from models.user import User
 from models.destination import Destination
 from models.user_trip import UserTrip
+from forms.auth_forms import EditDestinationForm
 from sqlalchemy.exc import IntegrityError
 from services.destination_normalizer import build_destination_key
+from services.destination_permissions import can_edit_destination
 
 from flask import (
     Blueprint,
@@ -406,6 +408,127 @@ def edit_trip(trip_id):
     )
 
 
+# Edit destination
+@auth.route(
+    "/destinations/<int:destination_id>/edit",
+    methods=["GET", "POST"]
+)
+@login_required
+def edit_destination(destination_id):
+
+    # Retrieve destination.
+    destination = db.session.get(
+        Destination,
+        destination_id
+    )
+
+    if destination is None:
+        abort(404)
+
+    # Verify creator/admin permissions.
+    if not can_edit_destination(destination, current_user):
+        abort(403)
+
+    form = EditDestinationForm()
+
+    # Prepopulate form on GET.
+    if request.method == "GET":
+
+        form.description.data = destination.description
+        form.category.data = destination.category
+        form.price.data = destination.price
+
+    if form.validate_on_submit():
+
+        old_filename = destination.image_filename
+        new_filename = None
+
+        try:
+
+            # Save new image if provided.
+            if (
+                form.image_file.data
+                and form.image_file.data.filename
+            ):
+
+                new_filename = save_destination_image(
+                    form.image_file.data
+                )
+
+            # Update general destination information.
+            destination.description = (
+                (form.description.data or "").strip() or None
+            )
+
+            destination.category = form.category.data.strip()
+
+            destination.price = form.price.data
+
+            # New image takes priority over remove checkbox.
+            if new_filename:
+
+                destination.image_filename = new_filename
+
+            elif form.remove_image.data:
+
+                destination.image_filename = None
+                destination.image = None
+
+            # Save changes.
+            db.session.commit()
+
+            # Delete previous uploaded image only after commit.
+            if old_filename and (
+                new_filename or form.remove_image.data
+            ):
+
+                delete_destination_image(old_filename)
+
+            flash(
+                "Destination updated successfully!",
+                "success"
+            )
+
+            return redirect(
+                url_for(
+                    "show_destination",
+                    destination_id=destination.id
+                )
+            )
+
+        except ValueError as error:
+
+            db.session.rollback()
+
+            if new_filename:
+                delete_destination_image(new_filename)
+
+            flash(str(error), "danger")
+
+        except Exception:
+
+            db.session.rollback()
+
+            if new_filename:
+                delete_destination_image(new_filename)
+
+            current_app.logger.exception(
+                "Error while updating destination %s.",
+                destination_id
+            )
+
+            flash(
+                "An error occurred while updating the destination.",
+                "danger"
+            )
+
+    return render_template(
+        "edit_destination.html",
+        form=form,
+        destination=destination
+    )
+
+
 #edit profile
 @auth.route("/profile/edit", methods=["GET", "POST"])
 @login_required
@@ -786,6 +909,145 @@ def delete_trip_image(filename):
     except OSError:
         current_app.logger.exception(
             "Unable to delete trip photo: %s",
+            filename
+        )
+
+
+# save_destination_image
+def save_destination_image(file):
+    """
+    Validate and save a general destination image.
+    Returns the generated filename.
+    """
+
+    if not file or not file.filename:
+        return None
+
+    upload_folder = (
+        Path(current_app.instance_path)
+        / "uploads"
+        / "destination_photos"
+    )
+
+    upload_folder.mkdir(parents=True, exist_ok=True)
+
+    try:
+        # Verify the real image content.
+        file.stream.seek(0)
+
+        with Image.open(file.stream) as image:
+            image.verify()
+
+        # Reopen image after verification.
+        file.stream.seek(0)
+
+        with Image.open(file.stream) as image:
+
+            width, height = image.size
+
+            if (
+                width > 4096
+                or height > 4096
+                or width * height > 16_000_000
+            ):
+                raise ValueError(
+                    "Image dimensions are too large."
+                )
+
+            image.load()
+
+            allowed_formats = {
+                "JPEG": "jpg",
+                "PNG": "png",
+                "WEBP": "webp"
+            }
+
+            image_format = image.format
+
+            if image_format not in allowed_formats:
+                raise ValueError(
+                    "Unsupported image format. "
+                    "Use JPEG, PNG or WEBP."
+                )
+
+            extension = allowed_formats[image_format]
+
+            filename = f"{uuid4().hex}.{extension}"
+
+            destination = upload_folder / filename
+
+            if image_format == "JPEG":
+
+                image = image.convert("RGB")
+
+                image.save(
+                    destination,
+                    format="JPEG",
+                    quality=85,
+                    optimize=True
+                )
+
+            elif image_format == "PNG":
+
+                image.save(
+                    destination,
+                    format="PNG",
+                    optimize=True
+                )
+
+            elif image_format == "WEBP":
+
+                image.save(
+                    destination,
+                    format="WEBP",
+                    quality=85
+                )
+
+            return filename
+
+    except ValueError:
+        raise
+
+    except (
+        UnidentifiedImageError,
+        OSError,
+        Image.DecompressionBombError
+    ):
+        raise ValueError(
+            "The uploaded file is not a valid image."
+        )
+
+
+
+# delete_destination_image
+def delete_destination_image(filename):
+    """
+    Safely delete a stored destination image.
+    """
+
+    if not filename:
+        return
+
+    # Prevent path traversal.
+    if Path(filename).name != filename:
+        current_app.logger.warning(
+            "Invalid destination image filename."
+        )
+        return
+
+    image_path = (
+        Path(current_app.instance_path)
+        / "uploads"
+        / "destination_photos"
+        / filename
+    )
+
+    try:
+        image_path.unlink(missing_ok=True)
+
+    except OSError:
+        current_app.logger.exception(
+            "Unable to delete destination image: %s",
             filename
         )
 

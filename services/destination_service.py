@@ -73,10 +73,12 @@ def get_destinations_from_database():
             "rating": destination.rating,
             "popularity": destination.popularity,
             "image": destination.image,
+            "image_filename": destination.image_filename,
             "latitude": destination.latitude,
             "longitude": destination.longitude,
             "normalized_key": destination.normalized_key,
-            "created_by_id": destination.created_by_id
+            "created_by_id": destination.created_by_id,
+            
         }
         for destination in destinations
     ]
