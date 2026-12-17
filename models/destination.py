@@ -72,6 +72,11 @@ class Destination(db.Model):
         nullable=True
     )
 
+    image_filename = db.Column(
+        db.String(255),
+        nullable=True
+    )
+
     # Utilisateur ayant créé la destination.
     # Null pour les destinations initiales du catalogue.
     created_by_id = db.Column(

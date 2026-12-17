@@ -1,6 +1,6 @@
 
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField, FileField, SelectField, DateField, TextAreaField, IntegerField
+from wtforms import StringField, PasswordField, SubmitField, FileField, SelectField, DateField, TextAreaField, IntegerField, BooleanField
 from wtforms.validators import (
     DataRequired,
     Length,
@@ -271,3 +271,86 @@ class UserTripForm(FlaskForm):
                     "Please add a comment for a visited destination."
                 )
 
+
+#edit trip form
+class EditTripForm(FlaskForm):
+
+    # Existing destination.
+    destination_id = SelectField(
+        "Destination",
+        coerce=int,
+        validators=[
+            InputRequired(),
+            NumberRange(
+                min=1,
+                message="Please select a valid destination."
+            )
+        ]
+    )
+
+    # Trip status.
+    status = SelectField(
+        "Trip status",
+        choices=[
+            ("planned", "Planned"),
+            ("visited", "Visited")
+        ],
+        validators=[InputRequired()]
+    )
+
+    # Travel date.
+    travel_date = DateField(
+        "Travel date",
+        format="%Y-%m-%d",
+        validators=[
+            InputRequired(
+                message="Please select a travel date."
+            )
+        ]
+    )
+
+    # Personal rating.
+    rating = IntegerField(
+        "Rating (1 to 5)",
+        validators=[
+            Optional(),
+            NumberRange(
+                min=1,
+                max=5,
+                message="Rating must be between 1 and 5."
+            )
+        ]
+    )
+
+    # Personal travel experience.
+    comment = TextAreaField(
+        "Your experience",
+        validators=[
+            Length(
+                max=2000,
+                message="Your comment cannot exceed 2000 characters."
+            )
+        ]
+    )
+
+    # Optional photo upload.
+    photo = FileField(
+        "Trip photo",
+        validators=[Optional()]
+    )
+
+    # Explicitly remove the current photo.
+    remove_photo = BooleanField(
+        "Remove current photo"
+    )
+
+    submit = SubmitField("Save changes")
+
+    def validate_comment(self, field):
+
+        if self.status.data == "visited":
+
+            if not (field.data or "").strip():
+                raise ValidationError(
+                    "Please add a comment for a visited trip."
+                )

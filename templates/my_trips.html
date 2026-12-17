@@ -86,6 +86,19 @@
                             </p>
                         {% endif %}
 
+                        <!-- Trip actions -->
+                        <div class="trip-card-actions">
+
+                            <a
+                                href="{{ url_for('auth.edit_trip', trip_id=trip.id) }}"
+                                class="trip-edit-button"
+                            >
+                                <span>✏️</span>
+                                Edit Trip
+                            </a>
+
+                        </div>
+
                     </div>
 
                 </article>

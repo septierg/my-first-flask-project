@@ -29,7 +29,8 @@ from forms.auth_forms import (
     LoginForm,
     LogoutForm,
     EditProfileForm,
-    UserTripForm
+    UserTripForm,
+    EditTripForm
 )
 
 
@@ -262,8 +263,150 @@ def my_trips():
     )
 
 
+# Edit a trip
+@auth.route("/trips/<int:trip_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_trip(trip_id):
+
+    # Retrieve only a trip belonging to the logged-in user.
+    trip = UserTrip.query.filter_by(
+        id=trip_id,
+        user_id=current_user.id
+    ).first_or_404()
+
+    form = EditTripForm()
+
+    # Load available destinations.
+    destinations = Destination.query.order_by(
+        Destination.city.asc()
+    ).all()
+
+    form.destination_id.choices = [
+        (0, "-- Select a destination --")
+    ] + [
+        (
+            destination.id,
+            f"{destination.city}, {destination.country}"
+        )
+        for destination in destinations
+    ]
+
+    # Prepopulate the form when opening the edit page.
+    if request.method == "GET":
+
+        form.destination_id.data = trip.destination_id
+        form.status.data = trip.status
+        form.travel_date.data = trip.travel_date
+        form.rating.data = trip.rating
+        form.comment.data = trip.comment
+
+    if form.validate_on_submit():
+
+        # Verify that the selected destination exists.
+        destination = db.session.get(
+            Destination,
+            form.destination_id.data
+        )
+
+        if not destination:
+
+            form.destination_id.errors.append(
+                "The selected destination does not exist."
+            )
+
+            return render_template(
+                "edit_trip.html",
+                form=form,
+                trip=trip
+            )
+
+        old_photo = trip.photo_filename
+        new_photo = None
+
+        try:
+
+            # Save the new photo if one was uploaded.
+            if form.photo.data and form.photo.data.filename:
+
+                new_photo = save_trip_image(
+                    form.photo.data
+                )
+
+            # Update trip information.
+            trip.destination_id = destination.id
+            trip.status = form.status.data
+            trip.travel_date = form.travel_date.data
+            trip.rating = form.rating.data
+
+            trip.comment = (
+                (form.comment.data or "").strip() or None
+            )
+
+            # A newly uploaded photo takes priority
+            # over the remove-photo checkbox.
+            if new_photo:
+
+                trip.photo_filename = new_photo
+
+            elif form.remove_photo.data:
+
+                trip.photo_filename = None
+
+            # Save changes in PostgreSQL.
+            db.session.commit()
+
+            # Delete the old photo only after successful commit.
+            if old_photo and (
+                new_photo or form.remove_photo.data
+            ):
+
+                delete_trip_image(old_photo)
+
+            flash(
+                "Your trip has been updated successfully!",
+                "success"
+            )
+
+            return redirect(
+                url_for("auth.my_trips")
+            )
+
+        except ValueError as error:
+
+            db.session.rollback()
+
+            # Remove the new file if database update failed.
+            if new_photo:
+                delete_trip_image(new_photo)
+
+            flash(str(error), "danger")
+
+        except Exception:
+
+            db.session.rollback()
+
+            # Clean up the new photo if the operation failed.
+            if new_photo:
+                delete_trip_image(new_photo)
+
+            current_app.logger.exception(
+                "Error while updating trip %s.",
+                trip_id
+            )
+
+            flash(
+                "An error occurred while updating your trip.",
+                "danger"
+            )
+
+    return render_template(
+        "edit_trip.html",
+        form=form,
+        trip=trip
+    )
+
+
 #edit profile
-#edit_profile
 @auth.route("/profile/edit", methods=["GET", "POST"])
 @login_required
 def edit_profile():
@@ -413,6 +556,32 @@ def profile_image(user_id):
     )
 
 
+# trip-image
+@auth.route("/trip-image/<int:trip_id>")
+@login_required
+def trip_image(trip_id):
+
+    # Only the owner can access their personal trip photo.
+    trip = UserTrip.query.filter_by(
+        id=trip_id,
+        user_id=current_user.id
+    ).first_or_404()
+
+    if not trip.photo_filename:
+        abort(404)
+
+    upload_folder = (
+        Path(current_app.instance_path)
+        / "uploads"
+        / "trip_photos"
+    )
+
+    return send_from_directory(
+        upload_folder,
+        trip.photo_filename
+    )
+
+
 #save_profile_image
 def save_profile_image(file):
     """Vérifie et sauvegarde une photo de profil."""
@@ -480,6 +649,145 @@ def save_profile_image(file):
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise ValueError("Le fichier envoyé n'est pas une image valide.")
 
+
+# save_trip_image
+def save_trip_image(file):
+    """
+    Validate and save a personal trip photo.
+    Returns the generated filename.
+    """
+
+    if not file or not file.filename:
+        return None
+
+    # Dedicated folder for trip photos.
+    upload_folder = (
+        Path(current_app.instance_path)
+        / "uploads"
+        / "trip_photos"
+    )
+
+    upload_folder.mkdir(parents=True, exist_ok=True)
+
+    try:
+        # Verify the actual image content.
+        file.stream.seek(0)
+
+        with Image.open(file.stream) as image:
+            image.verify()
+
+        # Reopen the image after verification.
+        file.stream.seek(0)
+
+        with Image.open(file.stream) as image:
+            image.load()
+
+            image_format = image.format
+
+            allowed_formats = {
+                "JPEG": "jpg",
+                "PNG": "png",
+                "WEBP": "webp"
+            }
+
+            if image_format not in allowed_formats:
+                raise ValueError(
+                    "Unsupported image format. "
+                    "Use JPEG, PNG or WEBP."
+                )
+
+            # Limit image dimensions.
+            width, height = image.size
+
+            if (
+                width > 4096
+                or height > 4096
+                or width * height > 16_000_000
+            ):
+                raise ValueError(
+                    "The image dimensions are too large."
+                )
+
+            extension = allowed_formats[image_format]
+
+            filename = f"{uuid4().hex}.{extension}"
+
+            destination = upload_folder / filename
+
+            # Re-encode the image after validation.
+            if image_format == "JPEG":
+
+                image = image.convert("RGB")
+
+                image.save(
+                    destination,
+                    format="JPEG",
+                    quality=85,
+                    optimize=True
+                )
+
+            elif image_format == "PNG":
+
+                image.save(
+                    destination,
+                    format="PNG",
+                    optimize=True
+                )
+
+            elif image_format == "WEBP":
+
+                image.save(
+                    destination,
+                    format="WEBP",
+                    quality=85
+                )
+
+            return filename
+
+    except ValueError:
+        raise
+
+    except (
+        UnidentifiedImageError,
+        OSError,
+        Image.DecompressionBombError
+    ):
+        raise ValueError(
+            "The uploaded file is not a valid image."
+        )
+
+
+# delete_trip_image
+def delete_trip_image(filename):
+    """
+    Safely delete a previously stored trip photo.
+    """
+
+    if not filename:
+        return
+
+    # Only allow a filename, never a user-supplied path.
+    if Path(filename).name != filename:
+        current_app.logger.warning(
+            "Invalid trip photo filename."
+        )
+        return
+
+    image_path = (
+        Path(current_app.instance_path)
+        / "uploads"
+        / "trip_photos"
+        / filename
+    )
+
+    try:
+        image_path.unlink(missing_ok=True)
+
+    except OSError:
+        current_app.logger.exception(
+            "Unable to delete trip photo: %s",
+            filename
+        )
 
 
 #register

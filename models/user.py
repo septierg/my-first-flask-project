@@ -43,6 +43,13 @@ class User(UserMixin, db.Model):
         nullable=False
     )
 
+    is_admin = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default=db.false()
+    )
+
     trips = db.relationship(
         "UserTrip",
         back_populates="user",

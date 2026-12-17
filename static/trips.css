@@ -372,6 +372,135 @@
     border-top: 1px solid #dce8df;
 }
 
+
+/* =====================================
+   EDIT TRIP - PHOTO SECTION
+===================================== */
+
+.trip-photo-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px;
+    background: #f7faf7;
+    border: 1px solid #e1e9e2;
+    border-radius: 12px;
+}
+
+.trip-photo-section h3 {
+    color: #263d31;
+    font-size: 19px;
+    margin: 0;
+}
+
+.current-trip-photo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.photo-label {
+    color: #34483c;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.current-trip-photo img,
+#new-photo-preview {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    max-height: 280px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #dce4de;
+}
+
+.photo-empty {
+    color: #89948d;
+    font-size: 14px;
+    font-style: italic;
+    margin: 0;
+}
+
+.remove-trip-photo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #a33434;
+    font-size: 14px;
+}
+
+.remove-trip-photo input {
+    width: auto;
+    accent-color: #a33434;
+}
+
+.photo-help {
+    color: #89948d;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#new-photo-container[hidden] {
+    display: none !important;
+}
+
+#new-photo-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.trip-save-button {
+    border: none;
+    background: #34775d;
+    color: white;
+    padding: 13px 22px;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.trip-save-button:hover {
+    background: #265c47;
+}
+
+
+/* =====================================
+   TRIP CARD ACTIONS
+===================================== */
+
+.trip-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #edf0ed;
+}
+
+.trip-edit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 15px;
+    background: #e8f2ec;
+    color: #34775d;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s;
+}
+
+.trip-edit-button:hover {
+    background: #34775d;
+    color: white;
+}
+
+
 /* =====================================
    RESPONSIVE
 ===================================== */

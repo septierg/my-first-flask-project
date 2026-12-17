@@ -44,6 +44,13 @@ class UserTrip(db.Model):
         nullable=True
     )
 
+    # Personal photo associated with the trip
+    # Stores only the generated filename, not the image itself.
+    photo_filename = db.Column(
+        db.String(255),
+        nullable=True
+    )
+
     # Note sur 5
     rating = db.Column(
         db.Integer,
