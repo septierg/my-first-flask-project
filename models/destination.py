@@ -39,7 +39,7 @@ class Destination(db.Model):
     category = db.Column(
         db.String(50),
         nullable=False,
-        default="Community"
+        default="Other"
     )
 
     price = db.Column(

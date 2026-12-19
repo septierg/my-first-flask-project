@@ -42,14 +42,42 @@ def inject_logout_form():
     }
 
 
-#basic route that call a function that load a json file of data
+
+# Home route
 @app.route('/')
 @app.route('/<name>')
 def hello(name=None):
+
+    # Retrieve destinations from PostgreSQL.
+    destinations = get_destinations_with_weather()
+
+    # Build dynamic category list from available destinations.
+    category_labels = {}
+
+    for destination in destinations:
+
+        category_name = (
+            destination.get("category") or ""
+        ).strip()
+
+        if category_name:
+
+            category_labels.setdefault(
+                category_name.casefold(),
+                category_name
+            )
+
+    # Sort categories alphabetically.
+    categories = sorted(
+        category_labels.values(),
+        key=str.casefold
+    )
+
     return render_template(
-        'hello.html', 
-        person=name, 
-        destinations=get_destinations_with_weather()
+        'hello.html',
+        person=name,
+        destinations=destinations,
+        categories=categories
     )
 
 #returning firt letter of user first name
@@ -59,19 +87,29 @@ app.jinja_env.globals['first_letter_name'] = first_letter_name
 
 
 #destination route
+# Destination items - AJAX category filtering
 @app.route('/destinations/items')
 def get_destinations():
-    category = request.args.get('category')
+
+    selected_category = request.args.get(
+        'category',
+        ''
+    ).strip()
 
     destinations = get_destinations_with_weather()
 
-    if category:
+    if selected_category:
+
         filtered_destinations = [
             destination
             for destination in destinations
-            if category.lower() in destination['category'].lower()
+            if (
+                destination.get('category') or ''
+            ).strip().casefold() == selected_category.casefold()
         ]
+
     else:
+
         filtered_destinations = destinations
 
     return jsonify(filtered_destinations)

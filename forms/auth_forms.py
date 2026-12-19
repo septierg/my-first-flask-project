@@ -372,14 +372,17 @@ class EditDestinationForm(FlaskForm):
     )
 
     # Destination category.
-    category = StringField(
+    category = SelectField(
         "Category",
-        validators=[
-            InputRequired(
-                message="Please enter a category."
-            ),
-            Length(max=50)
-        ]
+        choices=[
+            ("Beach", "Beach"),
+            ("Culture", "Culture"),
+            ("Adventure", "Adventure"),
+            ("City Break", "City Break"),
+            ("Nature", "Nature"),
+            ("Other", "Other")
+        ],
+        validators=[InputRequired()]
     )
 
     # Average daily budget.

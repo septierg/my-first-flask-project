@@ -34,16 +34,31 @@
                 <p>Find inspiration for your next journey.</p>
             </div>
 
+    
             <div class="filter-container">
-                <label for="category-select">Explore by category</label>
+
+                <label for="category-select">
+                    Explore by category
+                </label>
 
                 <select id="category-select">
-                    <option value="">All destinations</option>
-                    <option value="beach">Beach</option>
-                    <option value="culture">Culture</option>
-                    <option value="adventure">Adventure</option>
+
+                    <option value="">
+                        All destinations
+                    </option>
+
+                    {% for category in categories %}
+
+                        <option value="{{ category }}">
+                            {{ category }}
+                        </option>
+
+                    {% endfor %}
+
                 </select>
+
             </div>
+
 
             <span class="destination-count" id="destination-count">
                 {{ destinations|length }} destinations
@@ -59,10 +74,19 @@
 
                     <div class="card-image">
 
-                        {% if destination.image %}
+                        {% if destination.image_filename %}
 
-                            <img src="{{ destination.image }}"
-                                alt="{{ destination.city }}">
+                            <img
+                                src="{{ url_for('destination_image', destination_id=destination.id) }}"
+                                alt="{{ destination.city }}"
+                            >
+
+                        {% elif destination.image %}
+
+                            <img
+                                src="{{ destination.image }}"
+                                alt="{{ destination.city }}"
+                            >
 
                         {% else %}
 
@@ -77,6 +101,7 @@
                         </span>
 
                     </div>
+
 
 
                     <div class="card-content">
@@ -276,17 +301,26 @@ function displayDestinations(destinations) {
         card.classList.add('destination-card');
 
         // Image.
-        const imageMarkup = destination.image
-            ? `
-                <img src="${escapeHtml(destination.image)}"
-                     alt="${escapeHtml(destination.city)}">
-              `
-            : `
-                <div class="destination-image-placeholder">
-                    Image coming soon
-                </div>
-              `;
 
+        const imageMarkup = destination.image_filename
+            ? `
+                <img
+                    src="/destination-image/${Number(destination.id)}"
+                    alt="${escapeHtml(destination.city)}"
+                >
+            `
+            : destination.image
+                ? `
+                    <img
+                        src="${escapeHtml(destination.image)}"
+                        alt="${escapeHtml(destination.city)}"
+                    >
+                `
+                : `
+                    <div class="destination-image-placeholder">
+                        Image coming soon
+                    </div>
+                `;
 
         // Rating.
         const ratingMarkup =

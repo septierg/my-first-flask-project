@@ -131,7 +131,7 @@ def add_trip():
                         city=city,
                         country=country,
                         normalized_key=normalized_key,
-                        category="Community",
+                        category="Other",
                         created_by_id=current_user.id
                     )
 
