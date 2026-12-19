@@ -39,16 +39,48 @@
             {% for trip in trips %}
 
                 <article class="trip-card">
+    
+                    <!-- Trip and destination images -->
+                    <div class="trip-card-image">
 
-                    {% if trip.destination.image %}
-                        <div class="trip-card-image">
+                        {% if trip.photo_filename %}
+
+                            <!-- 1. Personal trip photo -->
+                            <img
+                                src="{{ url_for('auth.trip_image', trip_id=trip.id) }}"
+                                alt="Personal trip photo - {{ trip.destination.city }}"
+                                loading="lazy"
+                            >
+
+                        {% elif trip.destination.image_filename %}
+
+                            <!-- 2. Uploaded destination image -->
+                            <img
+                                src="{{ url_for('destination_image', destination_id=trip.destination.id) }}"
+                                alt="{{ trip.destination.city }}"
+                                loading="lazy"
+                            >
+
+                        {% elif trip.destination.image %}
+
+                            <!-- 3. External destination image -->
                             <img
                                 src="{{ trip.destination.image }}"
                                 alt="{{ trip.destination.city }}"
                                 loading="lazy"
                             >
-                        </div>
-                    {% endif %}
+
+                        {% else %}
+
+                            <!-- 4. Image placeholder -->
+                            <div class="trip-card-image-placeholder">
+                                <span>Image coming soon</span>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
 
                     <div class="trip-card-content">
 

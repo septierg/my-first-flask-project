@@ -182,6 +182,25 @@
             </div>
 
 
+            <!-- Popularity -->
+            <div class="form-group">
+
+                {{ form.popularity.label }}
+
+                {{ form.popularity() }}
+
+                {% for error in form.popularity.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+                <small class="photo-help">
+                    Select a popularity label or leave it unspecified.
+                </small>
+
+            </div>
+
+
+
             <!-- Budget -->
             <div class="form-group">
 

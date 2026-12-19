@@ -53,19 +53,41 @@
 
         </div>
 
-        <a href="{{ url_for('hello') }}#destinations"
-           class="dashboard-action">
-            Explore destinations
-        </a>
+        
+        <div class="dashboard-actions">
 
-        <a href="{{ url_for('auth.edit_profile') }}"
+            <a href="{{ url_for('hello') }}#destinations"
             class="dashboard-action">
-            Edit profile
-        </a>
-        <a href="{{ url_for('auth.my_trips') }}"
+                Explore destinations
+            </a>
+
+            <a href="{{ url_for('auth.edit_profile') }}"
             class="dashboard-action">
-            My trips
-        </a>
+                Edit profile
+            </a>
+
+            <a href="{{ url_for('auth.my_trips') }}"
+            class="dashboard-action">
+                My Trips
+            </a>
+
+            {% if destination_count > 0 %}
+
+                <a href="{{ url_for('auth.my_destinations') }}"
+                class="dashboard-action">
+
+                    My Destinations
+
+                    <span class="dashboard-count">
+                        {{ destination_count }}
+                    </span>
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
 
     </section>
 

@@ -45,9 +45,43 @@ def dashboard():
 
     logout_form = LogoutForm()
 
+    # Count destinations created by the current user.
+    destination_count = Destination.query.filter_by(
+        created_by_id=current_user.id
+    ).count()
+
     return render_template(
         "dashboard.html",
-        logout_form=logout_form
+        logout_form=logout_form,
+        destination_count=destination_count
+    )
+
+
+#my destinations
+@auth.route("/my-destinations")
+@login_required
+def my_destinations():
+
+    # Retrieve destinations created by the current user.
+    destinations = Destination.query.filter_by(
+        created_by_id=current_user.id
+    ).order_by(
+        Destination.city.asc()
+    ).all()
+
+    # Determine editing permissions for each destination.
+    edit_permissions = {
+        destination.id: can_edit_destination(
+            destination,
+            current_user
+        )
+        for destination in destinations
+    }
+
+    return render_template(
+        "my_destinations.html",
+        destinations=destinations,
+        edit_permissions=edit_permissions
     )
 
 
@@ -436,6 +470,7 @@ def edit_destination(destination_id):
 
         form.description.data = destination.description
         form.category.data = destination.category
+        form.popularity.data = destination.popularity or ""
         form.price.data = destination.price
 
     if form.validate_on_submit():
@@ -461,6 +496,8 @@ def edit_destination(destination_id):
             )
 
             destination.category = form.category.data.strip()
+
+            destination.popularity = form.popularity.data or None
 
             destination.price = form.price.data
 

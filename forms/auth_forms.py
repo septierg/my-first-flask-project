@@ -385,6 +385,18 @@ class EditDestinationForm(FlaskForm):
         validators=[InputRequired()]
     )
 
+    # Destination popularity
+    popularity = SelectField(
+        "Popularity",
+        choices=[
+            ("", "Not specified"),
+            ("Popular", "Popular"),
+            ("Trending", "Trending"),
+            ("Very popular", "Very popular")
+        ],
+        validators=[Optional()]
+    )
+
     # Average daily budget.
     price = FloatField(
         "Average daily budget",

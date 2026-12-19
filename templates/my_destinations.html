@@ -1,0 +1,189 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Destinations | Travel Explorer{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='trips.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<main class="trips-page">
+
+    <header class="trips-heading">
+
+        <div>
+            <span class="trips-eyebrow">
+                YOUR COMMUNITY CONTRIBUTIONS
+            </span>
+
+            <h1>My Destinations</h1>
+
+            <p>
+                Manage the destinations you have added
+                to the Travel Explorer catalogue.
+            </p>
+        </div>
+
+        <a href="{{ url_for('auth.add_trip') }}"
+           class="trip-primary-button">
+            + Add a destination
+        </a>
+
+    </header>
+
+
+    {% if destinations %}
+
+        <section class="trip-grid">
+
+            {% for destination in destinations %}
+
+                <article class="trip-card">
+
+                    <!-- Destination image -->
+                    {% if destination.image_filename %}
+
+                        <div class="trip-card-image">
+
+                            <img
+                                src="{{ url_for(
+                                    'destination_image',
+                                    destination_id=destination.id
+                                ) }}"
+                                alt="{{ destination.city }}"
+                            >
+
+                        </div>
+
+                    {% elif destination.image %}
+
+                        <div class="trip-card-image">
+
+                            <img
+                                src="{{ destination.image }}"
+                                alt="{{ destination.city }}"
+                            >
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="trip-card-image destination-image-placeholder">
+                            Image coming soon
+                        </div>
+
+                    {% endif %}
+
+
+                    <div class="trip-card-content">
+
+                        <div class="trip-card-top">
+
+                            <span class="trip-status trip-status--visited">
+                                {{ destination.category }}
+                            </span>
+
+                            {% if edit_permissions[destination.id] %}
+
+                                <span class="destination-edit-status">
+                                    Editable
+                                </span>
+
+                            {% else %}
+
+                                <span class="destination-locked-status">
+                                    Editing restricted
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <h2>
+                            {{ destination.city }},
+                            {{ destination.country }}
+                        </h2>
+
+
+                        {% if destination.description %}
+
+                            <p class="trip-comment">
+                                {{ destination.description }}
+                            </p>
+
+                        {% else %}
+
+                            <p class="trip-comment trip-comment--empty">
+                                No description added yet.
+                            </p>
+
+                        {% endif %}
+
+
+                        <!-- Destination actions -->
+                        <div class="destination-card-actions">
+
+                            <a
+                                href="{{ url_for(
+                                    'show_destination',
+                                    destination_id=destination.id
+                                ) }}"
+                                class="trip-edit-button"
+                            >
+                                View Destination
+                            </a>
+
+
+                            {% if edit_permissions[destination.id] %}
+
+                                <a
+                                    href="{{ url_for(
+                                        'auth.edit_destination',
+                                        destination_id=destination.id
+                                    ) }}"
+                                    class="destination-edit-button"
+                                >
+                                    ✏️ Edit Destination
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+    {% else %}
+
+        <section class="trips-empty-state">
+
+            <div class="empty-icon">🌍</div>
+
+            <h2>You haven't created any destinations yet!</h2>
+
+            <p>
+                When you add a new destination through your trips,
+                it will appear here.
+            </p>
+
+            <a href="{{ url_for('auth.add_trip') }}"
+               class="trip-primary-button">
+                Add your first destination
+            </a>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+{% endblock %}
