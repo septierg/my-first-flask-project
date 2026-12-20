@@ -47,6 +47,136 @@ def load_destinations():
 
 
 # =====================================
+# GEOCODING API
+# =====================================
+
+def geocode_destination(city, country):
+    """
+    Convert a city and country into GPS coordinates
+    using the Open-Meteo Geocoding API.
+
+    Returns latitude and longitude or None
+    if no reliable result is available.
+    """
+
+    if not city or not country:
+        return None
+
+    url = "https://geocoding-api.open-meteo.com/v1/search"
+
+    params = {
+        "name": f"{city.strip()}, {country.strip()}",
+        "count": 10,
+        "language": "en"
+    }
+
+    try:
+
+        response = requests.get(
+            url,
+            params=params,
+            timeout=10
+        )
+
+        response.raise_for_status()
+
+        data = response.json()
+
+        results = data.get("results", [])
+
+        if not results:
+            logger.warning(
+                "No geocoding result found for %s, %s",
+                city,
+                country
+            )
+            return None
+
+        # The country qualifier in the search narrows
+        # the results to the requested country.
+        result = results[0]
+
+        latitude = result.get("latitude")
+        longitude = result.get("longitude")
+
+        if latitude is None or longitude is None:
+            return None
+
+        latitude = float(latitude)
+        longitude = float(longitude)
+
+        # Validate geographical coordinate ranges.
+        if not (-90 <= latitude <= 90):
+            return None
+
+        if not (-180 <= longitude <= 180):
+            return None
+
+        logger.info(
+            "Geocoding successful: %s, %s -> %s, %s",
+            city,
+            country,
+            latitude,
+            longitude
+        )
+
+        return {
+            "latitude": latitude,
+            "longitude": longitude
+        }
+
+    except requests.RequestException:
+        logger.exception(
+            "Geocoding API request failed for %s, %s",
+            city,
+            country
+        )
+        return None
+
+    except (KeyError, TypeError, ValueError):
+        logger.exception(
+            "Invalid geocoding API response for %s, %s",
+            city,
+            country
+        )
+        return None
+
+
+
+def ensure_destination_coordinates(destination):
+    """
+    Automatically retrieve missing GPS coordinates
+    for an existing or newly created destination.
+
+    Existing coordinates are never overwritten.
+    """
+
+    if (
+        destination.latitude is not None
+        and destination.longitude is not None
+    ):
+        return True
+
+    coordinates = geocode_destination(
+        destination.city,
+        destination.country
+    )
+
+    # Do not block destination creation if geocoding fails.
+    if not coordinates:
+        return False
+
+    # Fill only missing coordinates.
+    if destination.latitude is None:
+        destination.latitude = coordinates["latitude"]
+
+    if destination.longitude is None:
+        destination.longitude = coordinates["longitude"]
+
+    return True
+
+
+# =====================================
 # DATABASE
 # =====================================
 

@@ -9,6 +9,7 @@ from forms.auth_forms import EditDestinationForm
 from sqlalchemy.exc import IntegrityError
 from services.destination_normalizer import build_destination_key
 from services.destination_permissions import can_edit_destination
+from services.destination_service import ensure_destination_coordinates
 
 from flask import (
     Blueprint,
@@ -173,6 +174,10 @@ def add_trip():
 
                     # Insert destination before creating the trip.
                     db.session.flush()
+                    
+            # Automatically retrieve missing GPS coordinates.
+            # This works for existing, reused and newly created destinations.
+            ensure_destination_coordinates(destination)
 
             # Create the user's trip.
             trip = UserTrip(
