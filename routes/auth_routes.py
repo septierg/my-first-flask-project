@@ -174,7 +174,7 @@ def add_trip():
 
                     # Insert destination before creating the trip.
                     db.session.flush()
-                    
+
             # Automatically retrieve missing GPS coordinates.
             # This works for existing, reused and newly created destinations.
             ensure_destination_coordinates(destination)
@@ -723,17 +723,18 @@ def profile_image(user_id):
 
 # trip-image
 @auth.route("/trip-image/<int:trip_id>")
-@login_required
 def trip_image(trip_id):
 
-    # Only the owner can access their personal trip photo.
-    trip = UserTrip.query.filter_by(
-        id=trip_id,
-        user_id=current_user.id
-    ).first_or_404()
+    trip = db.session.get(UserTrip, trip_id)
 
-    if not trip.photo_filename:
+    if not trip or not trip.photo_filename:
         abort(404)
+
+    # Les voyages visités sont publics.
+    # Les voyages planifiés restent privés.
+    if trip.status != "visited":
+        if not current_user.is_authenticated or trip.user_id != current_user.id:
+            abort(404)
 
     upload_folder = (
         Path(current_app.instance_path)

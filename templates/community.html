@@ -1,0 +1,251 @@
+
+{% extends "base.html" %}
+
+{% block title %}Travel Community | Travel Explorer{% endblock %}
+
+{% block stylesheets %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='trips.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="community-page">
+
+    <div class="community-header">
+        <span class="community-eyebrow">TRAVEL TOGETHER</span>
+        <h1>Travel Community</h1>
+        <p>
+            Discover real travel experiences shared by our community.
+            Get inspired for your next adventure!
+        </p>
+    </div>
+
+
+    <!-- Community Statistics -->
+    <section class="community-stats">
+
+        <div class="community-stat-card">
+            <span class="stat-number">
+                {{ community_stats.total_experiences }}
+            </span>
+            <span class="stat-label">Experiences</span>
+        </div>
+
+        <div class="community-stat-card">
+            <span class="stat-number">
+                {{ community_stats.total_travelers }}
+            </span>
+            <span class="stat-label">Travelers</span>
+        </div>
+
+        <div class="community-stat-card">
+            <span class="stat-number">
+                {{ community_stats.total_destinations }}
+            </span>
+            <span class="stat-label">Destinations</span>
+        </div>
+
+        <div class="community-stat-card">
+            <span class="stat-number">
+                {% if community_stats.average_rating is not none %}
+                    {{ "%.1f"|format(community_stats.average_rating) }}/5
+                {% else %}
+                    —
+                {% endif %}
+            </span>
+            <span class="stat-label">Average Rating</span>
+        </div>
+
+    </section>
+
+    <!-- Top Destinations -->
+    <section class="community-top-destinations">
+
+        <h2>Most Visited Destinations</h2>
+
+        <div class="top-destinations-grid">
+
+            {% for destination in top_destinations %}
+
+                <div class="top-destination-card">
+
+                    <h3>
+                        {{ destination.city }},
+                        {{ destination.country }}
+                    </h3>
+
+                    <p>
+                        {{ destination.visit_count }}
+                        {{ "visit" if destination.visit_count == 1 else "visits" }}
+                    </p>
+
+                    {% if destination.average_rating is not none %}
+                        <span>
+                            ★ {{ "%.1f"|format(destination.average_rating) }}/5
+                        </span>
+                    {% else %}
+                        <span>No ratings yet</span>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    
+
+    {% if trips %}
+
+        <div class="community-grid">
+
+            {% for trip in trips %}
+
+                <article class="community-card">
+
+                    <div class="community-card-image">
+
+                        {% if trip.photo_filename %}
+                            <img
+                                src="{{ url_for('auth.trip_image', trip_id=trip.id) }}"
+                                alt="Travel experience in {{ trip.destination.city }}"
+                                loading="lazy"
+                            >
+                        {% elif trip.destination.image_filename %}
+                            <img
+                                src="{{ url_for('destination_image', destination_id=trip.destination.id) }}"
+                                alt="{{ trip.destination.city }}"
+                                loading="lazy"
+                            >
+                        {% elif trip.destination.image %}
+                            <img
+                                src="{{ trip.destination.image }}"
+                                alt="{{ trip.destination.city }}"
+                                loading="lazy"
+                            >
+                        {% else %}
+                            <div class="community-image-placeholder">
+                                <span>Explore the world</span>
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="community-card-content">
+
+                        <div class="community-destination">
+                            <h2>
+                                {{ trip.destination.city }},
+                                {{ trip.destination.country }}
+                            </h2>
+                            <span class="community-status">Visited</span>
+                        </div>
+
+                        <div class="community-traveler">
+                            <div class="community-avatar">
+                                {{ trip.user.username[0]|upper }}
+                            </div>
+
+                            <div>
+                                <strong>{{ trip.user.username }}</strong>
+
+                                <small>
+                                    {% if trip.travel_date %}
+                                        {{ trip.travel_date.strftime('%B %Y') }}
+                                    {% else %}
+                                        Travel experience
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+
+                        {% if trip.rating %}
+                            <div class="community-rating">
+                                <span>★</span>
+                                {{ trip.rating }}/5
+                            </div>
+                        {% endif %}
+
+                        {% if trip.comment %}
+                            <p class="community-comment">
+                                {{ trip.comment }}
+                            </p>
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% if pagination.pages > 1 %}
+
+            <nav class="community-pagination" aria-label="Community pagination">
+
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('community', page=pagination.prev_num) }}">
+                        Previous
+                    </a>
+                {% endif %}
+
+                {% for page_num in pagination.iter_pages(
+                    left_edge=1,
+                    right_edge=1,
+                    left_current=1,
+                    right_current=1
+                ) %}
+
+                    {% if page_num %}
+
+                        {% if page_num == pagination.page %}
+                            <span class="active-page">{{ page_num }}</span>
+                        {% else %}
+                            <a href="{{ url_for('community', page=page_num) }}">
+                                {{ page_num }}
+                            </a>
+                        {% endif %}
+
+                    {% else %}
+                        <span class="pagination-dots">…</span>
+                    {% endif %}
+
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('community', page=pagination.next_num) }}">
+                        Next
+                    </a>
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="community-empty">
+            <h2>No travel experiences yet</h2>
+            <p>
+                Be the first to share your travel experience with the community!
+            </p>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('auth.add_trip') }}" class="community-button">
+                    Share your experience
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="community-button">
+                    Join the community
+                </a>
+            {% endif %}
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

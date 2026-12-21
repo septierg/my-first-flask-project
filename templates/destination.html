@@ -122,23 +122,7 @@
 
             </div>
 
-
-            <!-- 7. Rating -->
-            {% if destination.rating is not none %}
-
-                <p>
-                    Rating: ★ {{ destination.rating }}
-                </p>
-
-            {% else %}
-
-                <p class="destination-unavailable">
-                    No catalogue rating available yet.
-                </p>
-
-            {% endif %}
-
-
+            
             <!-- 8. Price -->
             {% if destination.price is not none %}
 
@@ -165,10 +149,149 @@
 
             {% endif %}
 
+
+            <!-- Community Destination Statistics -->
+            <section class="destination-community-stats">
+
+                <h2>Travelers' Experiences</h2>
+
+                <div class="destination-community-grid">
+
+                    <div class="destination-community-stat">
+                        <span class="destination-stat-number">
+                            {{ community_visit_count }}
+                        </span>
+                        <span class="destination-stat-label">
+                            Community Visits
+                        </span>
+                    </div>
+
+                    <div class="destination-community-stat">
+
+                        {% if community_average_rating is not none %}
+                            <span class="destination-stat-number">
+                                ★ {{ "%.1f"|format(community_average_rating) }}/5
+                            </span>
+                            <span class="destination-stat-label">
+                                Average Traveler Rating
+                            </span>
+                        {% else %}
+                            <span class="destination-stat-number">
+                                —
+                            </span>
+                            <span class="destination-stat-label">
+                                No ratings yet
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                {% if community_visit_count == 0 %}
+                    <p class="destination-community-empty">
+                        Be the first traveler to share an experience here!
+                    </p>
+                {% endif %}
+
+                <a href="{{ url_for('community') }}" class="destination-community-link">
+                    Discover the community
+                </a>
+
+            </section>
+
+
+            <!-- Latest Community Experiences -->
+            <section class="destination-latest-experiences">
+
+                <div class="destination-experiences-header">
+                    <div>
+                        <h2>Latest Travel Experiences</h2>
+                        <p>Real stories shared by our travelers.</p>
+                    </div>
+
+                    {% if latest_community_trips %}
+                        <a href="{{ url_for('community') }}">
+                            View all experiences
+                        </a>
+                    {% endif %}
+                </div>
+
+                {% if latest_community_trips %}
+
+                    <div class="destination-experiences-grid">
+
+                        {% for trip in latest_community_trips %}
+
+                            <article class="destination-experience-card">
+
+                                {% if trip.photo_filename %}
+                                    <img
+                                        src="{{ url_for('auth.trip_image', trip_id=trip.id) }}"
+                                        alt="Travel experience in {{ destination.city }}"
+                                        loading="lazy"
+                                    >
+                                {% endif %}
+
+                                <div class="destination-experience-content">
+
+                                    <div class="destination-experience-user">
+                                        <div class="destination-experience-avatar">
+                                            {{ trip.user.username[0]|upper }}
+                                        </div>
+
+                                        <div>
+                                            <strong>{{ trip.user.username }}</strong>
+
+                                            <small>
+                                                {% if trip.travel_date %}
+                                                    {{ trip.travel_date.strftime('%B %d, %Y') }}
+                                                {% else %}
+                                                    Shared experience
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    {% if trip.rating %}
+                                        <div class="destination-experience-rating">
+                                            ★ {{ trip.rating }}/5
+                                        </div>
+                                    {% endif %}
+
+                                    {% if trip.comment %}
+                                        <p class="destination-experience-comment">
+                                            {{ trip.comment }}
+                                        </p>
+                                    {% endif %}
+
+                                </div>
+
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="destination-experiences-footer">
+                        <a href="{{ url_for('community') }}">
+                            Discover more travel experiences →
+                        </a>
+                    </div>
+
+                {% else %}
+
+                    <div class="destination-experiences-empty">
+                        <p>No travel experiences have been shared for this destination yet.</p>
+                        <span>Be the first to share your story!</span>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+
         </div>
-
-
-   
 
     </main>
 

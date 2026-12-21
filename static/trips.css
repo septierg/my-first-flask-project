@@ -565,6 +565,398 @@
     padding: 9px 13px;
 }
 
+
+/* ==============================
+   COMMUNITY PAGE
+============================== */
+
+.community-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 50px 24px 70px;
+}
+
+.community-header {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.community-eyebrow {
+    color: #6b9b75;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.community-header h1 {
+    font-size: 38px;
+    margin: 12px 0;
+    color: #243b2c;
+}
+
+.community-header p {
+    color: #777;
+    max-width: 550px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+.community-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.community-card {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.community-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.11);
+}
+
+.community-card-image {
+    height: 220px;
+    background: #eef2ed;
+    overflow: hidden;
+}
+
+.community-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.community-image-placeholder {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b806e;
+    background: #e9f0e9;
+    font-weight: 600;
+}
+
+.community-card-content {
+    padding: 20px;
+}
+
+.community-destination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.community-destination h2 {
+    font-size: 19px;
+    color: #263b2d;
+    margin: 0;
+}
+
+.community-status {
+    font-size: 11px;
+    background: #e5f2e7;
+    color: #397447;
+    padding: 5px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.community-traveler {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 18px 0;
+}
+
+.community-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #dcebdc;
+    color: #365e3e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.community-traveler strong {
+    display: block;
+    color: #333;
+    font-size: 14px;
+}
+
+.community-traveler small {
+    display: block;
+    color: #888;
+    margin-top: 3px;
+}
+
+.community-rating {
+    color: #555;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.community-rating span {
+    color: #e5a62d;
+}
+
+.community-comment {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.community-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 45px;
+}
+
+.community-pagination a,
+.community-pagination span {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #45664b;
+    background: #edf3ed;
+    font-size: 14px;
+}
+
+.community-pagination a:hover,
+.community-pagination .active-page {
+    background: #456b4c;
+    color: #fff;
+}
+
+.community-pagination .pagination-dots {
+    background: transparent;
+}
+
+.community-empty {
+    text-align: center;
+    padding: 70px 20px;
+    background: #f5f8f4;
+    border-radius: 14px;
+}
+
+.community-empty h2 {
+    color: #2d4933;
+}
+
+.community-empty p {
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.community-button {
+    display: inline-block;
+    background: #456b4c;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.community-button:hover {
+    background: #34543a;
+}
+
+@media (max-width: 900px) {
+    .community-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .community-page {
+        padding: 35px 16px 50px;
+    }
+
+    .community-header h1 {
+        font-size: 30px;
+    }
+
+    .community-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+/* ==============================
+   COMMUNITY STATISTICS
+============================== */
+
+.community-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 45px;
+}
+
+.community-stat-card {
+    background: #f2f6f1;
+    padding: 24px 15px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.stat-number {
+    display: block;
+    font-size: 30px;
+    font-weight: 700;
+    color: #365b3d;
+}
+
+.stat-label {
+    display: block;
+    color: #777;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.community-top-destinations {
+    margin-bottom: 50px;
+}
+
+.community-top-destinations h2 {
+    color: #263b2d;
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+.top-destinations-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.top-destination-card {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e6ece5;
+    border-radius: 12px;
+}
+
+.top-destination-card h3 {
+    font-size: 17px;
+    color: #365b3d;
+    margin: 0 0 10px;
+}
+
+.top-destination-card p {
+    color: #777;
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+.top-destination-card span {
+    color: #d49a2b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 800px) {
+    .community-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .top-destinations-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==============================
+   DESTINATION COMMUNITY STATS
+============================== */
+
+.destination-community-stats {
+    margin: 35px 0;
+    padding: 25px;
+    background: #f2f6f1;
+    border-radius: 14px;
+}
+
+.destination-community-stats h2 {
+    color: #2d4933;
+    font-size: 22px;
+    margin: 0 0 20px;
+}
+
+.destination-community-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.destination-community-stat {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.destination-stat-number {
+    display: block;
+    font-size: 27px;
+    font-weight: 700;
+    color: #456b4c;
+}
+
+.destination-stat-label {
+    display: block;
+    margin-top: 7px;
+    color: #777;
+    font-size: 13px;
+}
+
+.destination-community-empty {
+    color: #777;
+    font-size: 14px;
+    margin: 20px 0 10px;
+}
+
+.destination-community-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: #456b4c;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.destination-community-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .destination-community-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
 /* =====================================
    RESPONSIVE
 ===================================== */
