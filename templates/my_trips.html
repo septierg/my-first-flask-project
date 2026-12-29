@@ -118,6 +118,7 @@
                             </p>
                         {% endif %}
 
+                        
                         <!-- Trip actions -->
                         <div class="trip-card-actions">
 
@@ -129,7 +130,24 @@
                                 Edit Trip
                             </a>
 
+                            <form
+                                method="POST"
+                                action="{{ url_for('auth.delete_trip', trip_id=trip.id) }}"
+                                onsubmit="return confirm('Are you sure you want to delete this trip? This action cannot be undone.');"
+                            >
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button
+                                    type="submit"
+                                    class="trip-delete-button"
+                                >
+                                    <span>🗑️</span>
+                                    Delete Trip
+                                </button>
+                            </form>
+
                         </div>
+
 
                     </div>
 

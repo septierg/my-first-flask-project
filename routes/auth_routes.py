@@ -447,6 +447,58 @@ def edit_trip(trip_id):
     )
 
 
+# Delete a trip
+@auth.route(
+    "/trips/<int:trip_id>/delete",
+    methods=["POST"]
+)
+@login_required
+def delete_trip(trip_id):
+
+    # Retrieve only a trip belonging to the logged-in user.
+    trip = UserTrip.query.filter_by(
+        id=trip_id,
+        user_id=current_user.id
+    ).first_or_404()
+
+    # Keep the photo filename before deleting the database record.
+    photo_filename = trip.photo_filename
+
+    try:
+
+        # Delete the trip from PostgreSQL.
+        db.session.delete(trip)
+        db.session.commit()
+
+        # Delete the associated photo only after successful commit.
+        if photo_filename:
+            delete_trip_image(photo_filename)
+
+        flash(
+            "Your trip has been deleted successfully!",
+            "success"
+        )
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Error while deleting trip %s.",
+            trip_id
+        )
+
+        flash(
+            "An error occurred while deleting your trip.",
+            "danger"
+        )
+
+    return redirect(
+        url_for("auth.my_trips")
+    )
+
+
+
 # Edit destination
 @auth.route(
     "/destinations/<int:destination_id>/edit",

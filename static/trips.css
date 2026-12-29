@@ -956,6 +956,40 @@
     }
 }
 
+/* DELETE TRIP BUTTON */
+
+.trip-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.trip-card-actions form {
+    margin: 0;
+}
+
+.trip-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border: 1px solid #dc7777;
+    border-radius: 7px;
+    background: #fff;
+    color: #bd4141;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.trip-delete-button:hover {
+    background: #bd4141;
+    color: #fff;
+}
+
 
 /* =====================================
    RESPONSIVE

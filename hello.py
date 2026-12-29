@@ -3,7 +3,7 @@ from models.user import User
 from models.user_trip import UserTrip
 from flask import Flask, render_template, request, jsonify, abort, current_app, send_from_directory
 from markupsafe import escape
-from extensions import db, migrate, login_manager
+from extensions import db, migrate, login_manager, csrf
 
 from pathlib import Path
 from flask_login import current_user
@@ -22,6 +22,9 @@ app = Flask(__name__)
 
 # Charger la configuration
 app.config.from_object('config.Config')
+
+# CSRF Protection
+csrf.init_app(app)
 
 # Connecter SQLAlchemy à Flask
 db.init_app(app)
