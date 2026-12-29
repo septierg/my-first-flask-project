@@ -6,6 +6,8 @@ from models.user import User
 from models.destination import Destination
 from models.user_trip import UserTrip
 from forms.auth_forms import EditDestinationForm
+from functools import wraps
+from sqlalchemy.orm import joinedload
 from sqlalchemy.exc import IntegrityError
 from services.destination_normalizer import build_destination_key
 from services.destination_permissions import can_edit_destination
@@ -38,6 +40,46 @@ from forms.auth_forms import (
 
 
 auth = Blueprint("auth", __name__)
+
+def admin_required(view):
+    """
+    Restrict access to administrators only.
+    """
+
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+
+        if not current_user.is_authenticated:
+            return redirect(url_for("auth.login"))
+
+        if not current_user.is_admin:
+            abort(403)
+
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+# Admin moderation
+@auth.route("/admin/moderation")
+@login_required
+@admin_required
+def admin_moderation():
+
+    trips = UserTrip.query.options(
+        joinedload(UserTrip.user),
+        joinedload(UserTrip.destination)
+    ).filter_by(
+        status="visited"
+    ).order_by(
+        UserTrip.created_at.desc()
+    ).all()
+
+    return render_template(
+        "admin_moderation.html",
+        trips=trips,
+        logout_form=LogoutForm()
+    )
+
 
 #dashboard
 @auth.route("/dashboard")

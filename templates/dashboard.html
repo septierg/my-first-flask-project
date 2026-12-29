@@ -56,7 +56,16 @@
         
         <div class="dashboard-actions">
 
-            <a href="{{ url_for('hello') }}#destinations"
+            {% if current_user.is_admin %}
+
+                <a href="{{ url_for('auth.admin_moderation') }}"
+                class="dashboard-action">
+                    Community Moderation
+                </a>
+
+            {% endif %}
+
+        <a href="{{ url_for('hello') }}#destinations"
             class="dashboard-action">
                 Explore destinations
             </a>

@@ -23,6 +23,15 @@
                 <a href="{{ url_for('auth.dashboard') }}">
                     Dashboard
                 </a>
+
+                {% if current_user.is_admin %}
+
+                    <a href="{{ url_for('auth.admin_moderation') }}">
+                        Moderation
+                    </a>
+
+                {% endif %}
+
                 <a href="{{ url_for('auth.my_trips') }}">
                     My Trips
                 </a>

@@ -1,0 +1,76 @@
+ 
+{% extends "base.html" %}
+
+{% block title %}Community Moderation | Travel Explorer{% endblock %}
+
+{% block content %}
+
+<main class="container">
+
+    <section class="admin-moderation">
+
+        <h1>Community Moderation</h1>
+
+        <p>
+            Review published travel experiences shared by the community.
+        </p>
+
+        {% if trips %}
+
+            <div class="moderation-list">
+
+                {% for trip in trips %}
+
+                    <article class="moderation-card">
+
+                        <h2>
+                            {{ trip.destination.city }},
+                            {{ trip.destination.country }}
+                        </h2>
+
+                        <p>
+                            Published by:
+                            <strong>{{ trip.user.username }}</strong>
+                        </p>
+
+                        {% if trip.travel_date %}
+                            <p>
+                                Travel date: {{ trip.travel_date.strftime('%B %d, %Y') }}
+                            </p>
+                        {% endif %}
+
+                        {% if trip.rating %}
+                            <p>Rating: {{ trip.rating }}/5</p>
+                        {% endif %}
+
+                        {% if trip.comment %}
+                            <p>{{ trip.comment }}</p>
+                        {% endif %}
+
+                        {% if trip.photo_filename %}
+                            <img
+                                src="{{ url_for('auth.trip_image', trip_id=trip.id) }}"
+                                alt="Travel photo from {{ trip.destination.city }}"
+                                style="max-width: 300px; height: auto;"
+                            >
+                        {% endif %}
+
+                    </article>
+
+                    <hr>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p>There are currently no published experiences to review.</p>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% endblock %}
