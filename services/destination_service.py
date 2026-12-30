@@ -188,7 +188,9 @@ def get_destinations_from_database():
     to preserve compatibility with existing templates.
     """
 
-    destinations = Destination.query.order_by(
+    destinations = Destination.query.filter_by(
+        status="approved"
+    ).order_by(
         Destination.id.asc()
     ).all()
 
@@ -328,26 +330,26 @@ def get_destination_with_weather(destination_id):
 
 
 
+#get destination with weather
 def get_destinations_with_weather():
     """
     PostgreSQL is the primary destination source.
-    JSON is used as fallback if the database is
-    unavailable or contains no destinations.
+    Only approved destinations are publicly displayed.
 
-    Weather is retrieved only when coordinates exist.
+    JSON is used as fallback only if the database
+    is empty or unavailable.
     """
 
     try:
 
+        # Retrieve only approved destinations.
         destinations = get_destinations_from_database()
 
-        if destinations:
+        # Check whether PostgreSQL contains any destination,
+        # including pending and rejected ones.
+        total_destinations = Destination.query.count()
 
-            logger.info(
-                "Loading destinations from PostgreSQL."
-            )
-
-        else:
+        if total_destinations == 0:
 
             logger.warning(
                 "PostgreSQL contains no destinations. "
@@ -355,6 +357,12 @@ def get_destinations_with_weather():
             )
 
             destinations = load_destinations()
+
+        else:
+
+            logger.info(
+                "Loading approved destinations from PostgreSQL."
+            )
 
     except SQLAlchemyError:
 
@@ -370,12 +378,10 @@ def get_destinations_with_weather():
     # Enrich destinations with weather information.
     for destination in destinations:
 
-        weather = get_weather(
+        destination["weather"] = get_weather(
             destination.get("latitude"),
             destination.get("longitude")
         )
-
-        destination["weather"] = weather
 
     return destinations
 

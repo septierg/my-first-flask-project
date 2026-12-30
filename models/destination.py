@@ -30,6 +30,15 @@ class Destination(db.Model):
         nullable=False
     )
 
+    # Moderation status for community destinations.
+    # Existing catalogue destinations remain approved.
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="approved",
+        server_default="approved"
+    )
+
     # Informations facultatives pour les destinations communautaires.
     description = db.Column(
         db.Text,

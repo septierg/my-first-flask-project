@@ -124,59 +124,120 @@ def get_destinations():
 @app.route('/destinations/<int:destination_id>')
 def show_destination(destination_id):
 
-    destination = get_destination_with_weather(destination_id)
+    # Retrieve the destination directly from PostgreSQL.
+    destination_record = db.session.get(
+        Destination,
+        destination_id
+    )
 
-    if destination is None:
+    if destination_record is None:
         abort(404)
 
-    destination_record = db.session.get(Destination, destination_id)
+    # Check whether the current user owns the destination.
+    is_owner = (
+        current_user.is_authenticated
+        and destination_record.created_by_id == current_user.id
+    )
+
+    # Check whether the current user is an administrator.
+    is_admin = (
+        current_user.is_authenticated
+        and current_user.is_admin
+    )
+
+    # Pending and rejected destinations are private.
+    if destination_record.status != "approved":
+        if not is_owner and not is_admin:
+            abort(404)
+
+        # Build the destination data for its creator/admin.
+        # The public service intentionally returns approved destinations only.
+        destination = {
+            "id": destination_record.id,
+            "city": destination_record.city,
+            "country": destination_record.country,
+            "description": destination_record.description,
+            "category": destination_record.category,
+            "price": destination_record.price,
+            "rating": destination_record.rating,
+            "popularity": destination_record.popularity,
+            "image": destination_record.image,
+            "image_filename": destination_record.image_filename,
+            "latitude": destination_record.latitude,
+            "longitude": destination_record.longitude,
+            "normalized_key": destination_record.normalized_key,
+            "created_by_id": destination_record.created_by_id,
+            "weather": None
+        }
+
+    else:
+        # Approved destinations use the normal service.
+        destination = get_destination_with_weather(destination_id)
+
+        if destination is None:
+            abort(404)
 
     can_edit = False
 
-    if current_user.is_authenticated and destination_record:
+    if current_user.is_authenticated:
         can_edit = can_edit_destination(
             destination_record,
             current_user
         )
 
-    # Community statistics for this destination
-    community_stats = db.session.query(
-        db.func.count(UserTrip.id),
-        db.func.avg(UserTrip.rating)
-    ).filter(
-        UserTrip.destination_id == destination_id,
-        UserTrip.status == "visited"
-    ).one()
+    # Community statistics are displayed only for approved destinations.
+    if destination_record.status == "approved":
 
-    community_visit_count = community_stats[0]
-    community_average_rating = community_stats[1]
-
-    # Latest community experiences for this destination
-    latest_community_trips = (
-        UserTrip.query
-        .options(
-            joinedload(UserTrip.user)
-        )
-        .filter(
+        # Count confirmed visits and calculate the average rating.
+        # SQL AVG automatically ignores NULL ratings.
+        community_stats = db.session.query(
+            db.func.count(UserTrip.id),
+            db.func.avg(UserTrip.rating)
+        ).filter(
             UserTrip.destination_id == destination_id,
             UserTrip.status == "visited"
+        ).one()
+
+        community_visit_count = community_stats[0]
+        community_average_rating = community_stats[1]
+
+        # Count planned trips separately.
+        community_planned_count = UserTrip.query.filter_by(
+            destination_id=destination_id,
+            status="planned"
+        ).count()
+
+        latest_community_trips = (
+            UserTrip.query
+            .options(joinedload(UserTrip.user))
+            .filter(
+                UserTrip.destination_id == destination_id,
+                UserTrip.status == "visited"
+            )
+            .order_by(
+                UserTrip.travel_date.desc().nullslast(),
+                UserTrip.created_at.desc()
+            )
+            .limit(3)
+            .all()
         )
-        .order_by(
-            UserTrip.travel_date.desc().nullslast(),
-            UserTrip.created_at.desc()
-        )
-        .limit(3)
-        .all()
-    )
+
+    else:
+        community_visit_count = 0
+        community_planned_count = 0
+        community_average_rating = None
+        latest_community_trips = []
 
     return render_template(
         "destination.html",
         destination=destination,
         can_edit_destination=can_edit,
         community_visit_count=community_visit_count,
+        community_planned_count=community_planned_count,
         community_average_rating=community_average_rating,
         latest_community_trips=latest_community_trips
     )
+
 
 
 
@@ -184,7 +245,6 @@ def show_destination(destination_id):
 @app.route("/destination-image/<int:destination_id>")
 def destination_image(destination_id):
 
-    # Retrieve the destination.
     destination = db.session.get(
         Destination,
         destination_id
@@ -193,7 +253,22 @@ def destination_image(destination_id):
     if not destination or not destination.image_filename:
         abort(404)
 
-    # Dedicated folder for destination images.
+    # Check ownership and admin permissions.
+    is_owner = (
+        current_user.is_authenticated
+        and destination.created_by_id == current_user.id
+    )
+
+    is_admin = (
+        current_user.is_authenticated
+        and current_user.is_admin
+    )
+
+    # Only approved destinations are publicly accessible.
+    if destination.status != "approved":
+        if not is_owner and not is_admin:
+            abort(404)
+
     upload_folder = (
         Path(current_app.instance_path)
         / "uploads"
@@ -204,6 +279,7 @@ def destination_image(destination_id):
         upload_folder,
         destination.image_filename
     )
+
 
 
 
@@ -220,7 +296,10 @@ def community():
         db.func.count(db.func.distinct(UserTrip.destination_id)),
         db.func.avg(UserTrip.rating)
     ).filter(
-        UserTrip.status == "visited"
+        UserTrip.status == "visited",
+        UserTrip.destination.has(
+            Destination.status == "approved"
+        )
     ).one()
 
     community_stats = {
@@ -242,7 +321,10 @@ def community():
             UserTrip,
             UserTrip.destination_id == Destination.id
         )
-        .filter(UserTrip.status == "visited")
+        .filter(
+            UserTrip.status == "visited",
+            Destination.status == "approved"
+        )
         .group_by(
             Destination.id,
             Destination.city,
@@ -263,7 +345,12 @@ def community():
             joinedload(UserTrip.user),
             joinedload(UserTrip.destination)
         )
-        .filter(UserTrip.status == "visited")
+        .filter(
+            UserTrip.status == "visited",
+            UserTrip.destination.has(
+                Destination.status == "approved"
+            )
+        )
         .order_by(
             UserTrip.travel_date.desc().nullslast(),
             UserTrip.created_at.desc()

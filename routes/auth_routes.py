@@ -59,12 +59,21 @@ def admin_required(view):
 
     return wrapped_view
 
+
 # Admin moderation
 @auth.route("/admin/moderation")
 @login_required
 @admin_required
 def admin_moderation():
 
+    # Retrieve destinations awaiting moderation.
+    pending_destinations = Destination.query.filter_by(
+        status="pending"
+    ).order_by(
+        Destination.id.desc()
+    ).all()
+
+    # Retrieve published community experiences.
     trips = UserTrip.query.options(
         joinedload(UserTrip.user),
         joinedload(UserTrip.destination)
@@ -76,9 +85,69 @@ def admin_moderation():
 
     return render_template(
         "admin_moderation.html",
+        pending_destinations=pending_destinations,
         trips=trips,
         logout_form=LogoutForm()
     )
+
+
+
+# Approve a destination
+@auth.route(
+    "/admin/destinations/<int:destination_id>/approve",
+    methods=["POST"]
+)
+@login_required
+@admin_required
+def approve_destination(destination_id):
+
+    destination = db.session.get(
+        Destination,
+        destination_id
+    )
+
+    if not destination:
+        abort(404)
+
+    destination.status = "approved"
+
+    db.session.commit()
+
+    flash(
+        f"{destination.city}, {destination.country} has been approved.",
+        "success"
+    )
+
+    return redirect(url_for("auth.admin_moderation"))
+
+
+# Reject a destination
+@auth.route(
+    "/admin/destinations/<int:destination_id>/reject",
+    methods=["POST"]
+)
+@login_required
+@admin_required
+def reject_destination(destination_id):
+
+    destination = db.session.get(
+        Destination,
+        destination_id
+    )
+
+    if not destination:
+        abort(404)
+
+    destination.status = "rejected"
+
+    db.session.commit()
+
+    flash(
+        f"{destination.city}, {destination.country} has been rejected.",
+        "warning"
+    )
+
+    return redirect(url_for("auth.admin_moderation"))
 
 
 #dashboard
@@ -136,7 +205,9 @@ def add_trip():
     form = UserTripForm()
 
     # Load existing destinations from PostgreSQL.
-    destinations = Destination.query.order_by(
+    destinations = Destination.query.filter_by(
+        status="approved"
+    ).order_by(
         Destination.city.asc()
     ).all()
 
@@ -209,7 +280,8 @@ def add_trip():
                         country=country,
                         normalized_key=normalized_key,
                         category="Other",
-                        created_by_id=current_user.id
+                        created_by_id=current_user.id,
+                        status="pending"
                     )
 
                     db.session.add(destination)
@@ -824,11 +896,29 @@ def trip_image(trip_id):
     if not trip or not trip.photo_filename:
         abort(404)
 
-    # Les voyages visités sont publics.
-    # Les voyages planifiés restent privés.
-    if trip.status != "visited":
-        if not current_user.is_authenticated or trip.user_id != current_user.id:
-            abort(404)
+    # Check whether the current user owns this trip.
+    is_owner = (
+        current_user.is_authenticated
+        and trip.user_id == current_user.id
+    )
+
+    # Check whether the current user is an administrator.
+    is_admin = (
+        current_user.is_authenticated
+        and current_user.is_admin
+    )
+
+    # A visited trip is public only when its destination
+    # has been approved by an administrator.
+    is_public = (
+        trip.status == "visited"
+        and trip.destination is not None
+        and trip.destination.status == "approved"
+    )
+
+    # Private photos are accessible only to their owner or an admin.
+    if not is_public and not is_owner and not is_admin:
+        abort(404)
 
     upload_folder = (
         Path(current_app.instance_path)

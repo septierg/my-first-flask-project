@@ -157,15 +157,27 @@
 
                 <div class="destination-community-grid">
 
+                    <!-- Confirmed visits -->
                     <div class="destination-community-stat">
                         <span class="destination-stat-number">
                             {{ community_visit_count }}
                         </span>
                         <span class="destination-stat-label">
-                            Community Visits
+                            Confirmed Visits
                         </span>
                     </div>
 
+                    <!-- Planned trips -->
+                    <div class="destination-community-stat">
+                        <span class="destination-stat-number">
+                            {{ community_planned_count }}
+                        </span>
+                        <span class="destination-stat-label">
+                            Planned Trips
+                        </span>
+                    </div>
+
+                    <!-- Average traveler rating -->
                     <div class="destination-community-stat">
 
                         {% if community_average_rating is not none %}
@@ -173,7 +185,7 @@
                                 ★ {{ "%.1f"|format(community_average_rating) }}/5
                             </span>
                             <span class="destination-stat-label">
-                                Average Traveler Rating
+                                Average Rating
                             </span>
                         {% else %}
                             <span class="destination-stat-number">
@@ -187,6 +199,7 @@
                     </div>
 
                 </div>
+
 
                 {% if community_visit_count == 0 %}
                     <p class="destination-community-empty">
