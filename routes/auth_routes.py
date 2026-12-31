@@ -9,7 +9,7 @@ from forms.auth_forms import EditDestinationForm
 from functools import wraps
 from sqlalchemy.orm import joinedload
 from sqlalchemy.exc import IntegrityError
-from services.destination_normalizer import build_destination_key
+from services.destination_normalizer import build_destination_key, format_location_name
 from services.destination_permissions import can_edit_destination
 from services.destination_service import ensure_destination_coordinates
 
@@ -254,9 +254,11 @@ def add_trip():
             # OPTION 2: Create or reuse a destination.
             else:
 
-                city = form.new_city.data.strip()
-                country = form.new_country.data.strip()
+                # Format names for display.
+                city = format_location_name(form.new_city.data)
+                country = format_location_name(form.new_country.data)
 
+                # Generate a normalized key for duplicate detection.
                 normalized_key = build_destination_key(
                     city,
                     country

@@ -48,3 +48,46 @@ def build_destination_key(city: str, country: str) -> str:
         raise ValueError("La ville et le pays sont obligatoires.")
 
     return f"{normalized_city}|{normalized_country}"
+
+
+def format_location_name(value: str) -> str:
+    """
+    Format a city or country name for display.
+
+    - Removes surrounding and repeated spaces.
+    - Preserves existing mixed capitalization (e.g. McAllen).
+    - Formats fully lowercase or uppercase names (e.g. vancouver).
+    - Preserves common country abbreviations.
+    """
+
+    if not isinstance(value, str):
+        raise ValueError("Location name must be a string.")
+
+    value = unicodedata.normalize("NFC", value)
+    value = re.sub(r"\s+", " ", value).strip()
+
+    if not value:
+        raise ValueError("Location name cannot be empty.")
+
+    # Format names entered entirely in lowercase or uppercase.
+    has_letters = any(character.isalpha() for character in value)
+
+    if has_letters and (value.islower() or value.isupper()):
+        value = value.title()
+
+    # Restore common abbreviations after title formatting.
+    abbreviations = {
+        "us": "US",
+        "usa": "USA",
+        "uk": "UK",
+        "uae": "UAE",
+    }
+
+    value = re.sub(
+        r"\b(Usa|Us|Uk|Uae)\b",
+        lambda match: abbreviations[match.group().casefold()],
+        value
+    )
+
+    return value
+
