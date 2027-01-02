@@ -412,7 +412,13 @@ class EditDestinationForm(FlaskForm):
     # General destination image.
     image_file = FileField(
         "Destination image",
-        validators=[Optional()]
+        validators=[
+            Optional(),
+            FileAllowed(
+                ["jpg", "jpeg", "png", "webp"],
+                "Formats autorisés : JPG, JPEG, PNG et WEBP."
+            )
+        ]
     )
 
     # Remove existing uploaded image.
