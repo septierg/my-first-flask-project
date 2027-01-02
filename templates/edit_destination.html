@@ -64,89 +64,92 @@
             {{ form.hidden_tag() }}
 
 
-            <!-- Current destination image -->
-            <div class="destination-image-section">
+            {% if destination.created_by_id == current_user.id %}
 
-                <h3>Current destination image</h3>
+                <!-- Current destination image -->
+                <div class="destination-image-section">
 
-                {% if destination.image_filename %}
+                    <h3>Current destination image</h3>
+
+                    {% if destination.image_filename %}
+
+                        <img
+                            src="{{ url_for(
+                                'destination_image',
+                                destination_id=destination.id
+                            ) }}"
+                            alt="{{ destination.city }}"
+                            class="destination-current-image"
+                        >
+
+                    {% elif destination.image %}
+
+                        <img
+                            src="{{ destination.image }}"
+                            alt="{{ destination.city }}"
+                            class="destination-current-image"
+                        >
+
+                    {% else %}
+
+                        <div class="destination-image-placeholder">
+                            No destination image available
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if destination.image_filename or destination.image %}
+
+                        <div class="remove-destination-image">
+
+                            {{ form.remove_image() }}
+
+                            {{ form.remove_image.label }}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- New destination image -->
+                <div class="form-group">
+
+                    {{ form.image_file.label }}
+
+                    {{ form.image_file(
+                        id="destination-image-input",
+                        accept="image/jpeg,image/png,image/webp"
+                    ) }}
+
+                    <small class="photo-help">
+                        Accepted formats: JPEG, PNG and WEBP.
+                        Maximum upload size: 2 MB.
+                    </small>
+
+                    {% for error in form.image_file.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- New image preview -->
+                <div id="destination-preview-container" hidden>
+
+                    <p class="photo-label">New image preview</p>
 
                     <img
-                        src="{{ url_for(
-                            'destination_image',
-                            destination_id=destination.id
-                        ) }}"
-                        alt="{{ destination.city }}"
+                        id="destination-image-preview"
+                        src=""
+                        alt="Destination image preview"
                         class="destination-current-image"
                     >
 
-                {% elif destination.image %}
-
-                    <img
-                        src="{{ destination.image }}"
-                        alt="{{ destination.city }}"
-                        class="destination-current-image"
-                    >
-
-                {% else %}
-
-                    <div class="destination-image-placeholder">
-                        No destination image available
-                    </div>
-
-                {% endif %}
-
-
-                {% if destination.image_filename or destination.image %}
-
-                    <div class="remove-destination-image">
-
-                        {{ form.remove_image() }}
-
-                        {{ form.remove_image.label }}
-
-                    </div>
-
-                {% endif %}
-
-            </div>
-
-
-            <!-- New destination image -->
-            <div class="form-group">
-
-                {{ form.image_file.label }}
-
-                {{ form.image_file(
-                    id="destination-image-input",
-                    accept="image/jpeg,image/png,image/webp"
-                ) }}
-
-                <small class="photo-help">
-                    Accepted formats: JPEG, PNG and WEBP.
-                    Maximum upload size: 2 MB.
-                </small>
-
-                {% for error in form.image_file.errors %}
-                    <p class="form-error">{{ error }}</p>
-                {% endfor %}
-
-            </div>
-
-
-            <!-- New image preview -->
-            <div id="destination-preview-container" hidden>
-
-                <p class="photo-label">New image preview</p>
-
-                <img
-                    id="destination-image-preview"
-                    src=""
-                    alt="Destination image preview"
-                    class="destination-current-image"
-                >
-
-            </div>
+                </div>
+            {% endif %}
 
 
             <!-- Description -->

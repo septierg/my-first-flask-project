@@ -648,20 +648,23 @@ def edit_destination(destination_id):
 
     if form.validate_on_submit():
 
+        is_creator = destination.created_by_id == current_user.id
+
         old_filename = destination.image_filename
         new_filename = None
 
         try:
 
             # Save new image if provided.
-            if (
+            # Only the destination creator can upload a new image.
+            if is_creator and (
                 form.image_file.data
                 and form.image_file.data.filename
             ):
 
                 new_filename = save_destination_image(
-                    form.image_file.data
-                )
+                form.image_file.data
+            )
 
             # Update general destination information.
             destination.description = (
@@ -679,7 +682,7 @@ def edit_destination(destination_id):
 
                 destination.image_filename = new_filename
 
-            elif form.remove_image.data:
+            elif is_creator and form.remove_image.data:
 
                 destination.image_filename = None
                 destination.image = None
